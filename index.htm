@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Advanced IMEI Management System</title>
+        <link rel="manifest" href="index3.json">
+        <link rel="stylesheet" href="index.css">
+        <link rel="stylesheet" href="index.js">
+        <link rel="stylesheet" href="index1.js">
+        <link rel="stylesheet" href="index2.js">
+        <link rel="stylesheet" href="index4.js">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+    <body>
+        <!-- Header -->
+        <header>
+            <h1>Advanced IMEI Management System</h1>
+            <nav>
+                <ul>
+                    <li><a href="#lookup" onclick="showSection('lookup')">IMEI
+                            Lookup</a></li>
+                    <li><a href="#blacklist"
+                            onclick="showSection('blacklist')">Blacklist
+                            Check</a></li>
+                    <li><a href="#compatibility"
+                            onclick="showSection('compatibility')">Compatibility
+                            Checker</a></li>
+                    <li><a href="#fraud" onclick="showSection('fraud')">Fraud
+                            Detection</a></li>
+                    <li><a href="#secondhand"
+                            onclick="showSection('secondhand')">Second-Hand
+                            Verification</a></li>
+                    <li><a href="#iot" onclick="showSection('iot')">IoT
+                            Simulation</a></li>
+                    <li><a href="#education"
+                            onclick="showSection('education')">Educational
+                            Module</a></li>
+                    <li><a href="#visualization"
+                            onclick="showSection('visualization')">Data
+                            Visualization</a></li>
+                    <li><a href="#management"
+                            onclick="showSection('management')">Device
+                            Management</a></li>
+                    <li><a href="#tracking"
+                            onclick="showSection('tracking')">Stolen Tracking
+                            Simulation</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Main Body -->
+        <main>
+            <!-- IMEI Lookup Section -->
+            <section id="lookup" class="section">
+                <h2>IMEI Lookup Tool</h2>
+                <input type="text" id="lookup-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <button onclick="performLookup()">Lookup</button>
+                <div id="lookup-result"></div>
+            </section>
+
+            <!-- Blacklist Check Section -->
+            <section id="blacklist" class="section hidden">
+                <h2>Blacklist Check</h2>
+                <input type="text" id="blacklist-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <button onclick="checkBlacklist()">Check</button>
+                <div id="blacklist-result"></div>
+            </section>
+
+            <!-- Compatibility Checker Section -->
+            <section id="compatibility" class="section hidden">
+                <h2>Device Compatibility Checker</h2>
+                <input type="text" id="compat-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <select id="carrier">
+                    <option value="LTE">LTE</option>
+                    <option value="5G">5G</option>
+                    <option value="GSM">GSM</option>
+                </select>
+                <button onclick="checkCompatibility()">Check</button>
+                <div id="compat-result"></div>
+            </section>
+
+            <!-- Fraud Detection Section -->
+            <section id="fraud" class="section hidden">
+                <h2>Fraud Detection</h2>
+                <input type="text" id="fraud-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <button onclick="detectFraud()">Detect</button>
+                <div id="fraud-result"></div>
+            </section>
+
+            <!-- Second-Hand Verification Section -->
+            <section id="secondhand" class="section hidden">
+                <h2>Second-Hand Phone Verification</h2>
+                <input type="text" id="secondhand-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <button onclick="verifySecondHand()">Verify</button>
+                <div id="secondhand-result"></div>
+            </section>
+
+            <!-- IoT Simulation Section -->
+            <section id="iot" class="section hidden">
+                <h2>IoT Device Simulation</h2>
+                <input type="text" id="iot-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <button onclick="registerIoT()">Register IoT</button>
+                <div id="iot-status"></div>
+            </section>
+
+            <!-- Educational Module Section -->
+            <section id="education" class="section hidden">
+                <h2>Educational Quiz on IMEI</h2>
+                <div id="quiz-questions"></div>
+                <button onclick="startQuiz()">Start Quiz</button>
+                <div id="quiz-result"></div>
+            </section>
+
+            <!-- Data Visualization Section -->
+            <section id="visualization" class="section hidden">
+                <h2>Data Visualization</h2>
+                <canvas id="status-chart"></canvas>
+                <button onclick="updateVisualization()">Refresh Chart</button>
+            </section>
+
+            <!-- Device Management Section -->
+            <section id="management" class="section hidden">
+                <h2>Device Management (CRUD)</h2>
+                <form id="device-form">
+                    <input type="text" id="mgmt-imei" placeholder="IMEI"
+                        maxlength="15" required>
+                    <input type="text" id="mgmt-brand" placeholder="Brand"
+                        required>
+                    <input type="text" id="mgmt-model" placeholder="Model"
+                        required>
+                    <select id="mgmt-status" required>
+                        <option value="Clean">Clean</option>
+                        <option value="Blacklisted">Blacklisted</option>
+                        <option value="Lost">Lost</option>
+                    </select>
+                    <button type="submit">Add/Update Device</button>
+                </form>
+                <table id="device-table">
+                    <thead>
+                        <tr>
+                            <th>IMEI</th>
+                            <th>Brand</th>
+                            <th>Model</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+
+            <!-- Stolen Tracking Simulation Section -->
+            <section id="tracking" class="section hidden">
+                <h2>Stolen Device Tracking Simulation</h2>
+                <input type="text" id="track-imei" placeholder="Enter IMEI"
+                    maxlength="15">
+                <button onclick="simulateTracking()">Track</button>
+                <canvas id="track-map" width="400" height="300"></canvas>
+                <div id="track-result"></div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>Created by Ajab khan | Final Project 2025 | Advanced Features
+                Included</p>
+        </footer>
+
+        <script type="module" src="app.js"></script>
+        <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => console.log('Service Worker Registered'));
+        }
+    </script>
+    </body>
+</html>

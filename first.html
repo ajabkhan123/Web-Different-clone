@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>High-Level IMEI Tracker Pro with Blockchain & ML</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7fa, #c3cfe2); }
+        .navbar { background-color: #4e54c8; }
+        .card { border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); transition: transform 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .btn-primary { background: linear-gradient(45deg, #4e54c8, #8f94fb); border: none; }
+        .btn-primary:hover { background: linear-gradient(45deg, #8f94fb, #4e54c8); }
+        #dashboard { display: none; }
+        .chart-container { height: 350px; width: 100%; }
+        .alert-box { display: none; background: #ffdd57; padding: 20px; border-radius: 15px; margin-top: 25px; font-weight: bold; }
+        .risk-indicator { color: #28a745; font-size: 1.2em; }
+        .high-risk { color: #dc3545; }
+        /* PWA and Animation */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .fade-in { animation: fadeIn 1s ease-in; }
+        @media (max-width: 768px) { .container { padding: 15px; } }
+    </style>
+    </head>
+    <body>
+
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand" href="#">Advanced IMEI Tracker</a>
+                <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link"
+                                href="#home">Home</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                href="#dashboard">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                id="connect-wallet">Connect Wallet</a></li>
+                        <li class="nav-item"><a class="nav-link" id="logout"
+                                style="cursor: pointer;">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mt-5 fade-in">
+            <!-- Auth Section -->
+            <div id="auth-section">
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card p-4">
+                            <h3 class="text-center mb-4">Login / Register</h3>
+                            <form id="auth-form">
+                                <div class="mb-3">
+                                    <label for="email"
+                                        class="form-label">Email</label>
+                                    <input type="email" class="form-control"
+                                        id="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password"
+                                        class="form-label">Password</label>
+                                    <input type="password" class="form-control"
+                                        id="password" required>
+                                </div>
+                                <button type="button"
+                                    class="btn btn-primary w-100 mb-2"
+                                    id="login-btn">Login</button>
+                                <button type="button"
+                                    class="btn btn-secondary w-100"
+                                    id="register-btn">Register</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="row">
+                <div class="col-md-4">
+                    <div class="card p-3 mb-4">
+                        <h5>Add Device</h5>
+                        <form id="add-device-form">
+                            <div class="mb-3">
+                                <label for="imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="imei" pattern="\d{15}" required
+                                    title="15-digit IMEI">
+                            </div>
+                            <div class="mb-3">
+                                <label for="model" class="form-label">Device
+                                    Model</label>
+                                <input type="text" class="form-control"
+                                    id="model" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-primary w-100">Add
+                                Device</button>
+                        </form>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Report Theft (Blockchain Secured)</h5>
+                        <form id="report-form">
+                            <div class="mb-3">
+                                <label for="report-imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="report-imei" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="location"
+                                    class="form-label">Location</label>
+                                <input type="text" class="form-control"
+                                    id="location">
+                            </div>
+                            <div class="mb-3">
+                                <label for="description"
+                                    class="form-label">Description</label>
+                                <textarea class="form-control"
+                                    id="description"></textarea>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-danger w-100">Report & Log to
+                                Blockchain</button>
+                        </form>
+                    </div>
+                    <div class="card p-3">
+                        <h5>Theft Risk Prediction (ML)</h5>
+                        <form id="risk-form">
+                            <div class="mb-3">
+                                <label for="lat"
+                                    class="form-label">Latitude</label>
+                                <input type="number" class="form-control"
+                                    id="lat" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="lng"
+                                    class="form-label">Longitude</label>
+                                <input type="number" class="form-control"
+                                    id="lng" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="time" class="form-label">Time (Hour
+                                    0-23)</label>
+                                <input type="number" class="form-control"
+                                    id="time" min="0" max="23" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-info w-100">Predict Risk</button>
+                        </form>
+                        <p id="risk-result" class="risk-indicator mt-3"></p>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-3 mb-4">
+                        <h5>Your Devices</h5>
+                        <table class="table table-striped" id="devices-table">
+                            <thead>
+                                <tr><th>IMEI</th><th>Model</th><th>Status</th><th>Blockchain
+                                        Tx</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Statistics & Insights</h5>
+                        <div class="chart-container">
+                            <canvas id="stats-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="alert-box" id="alert-box">
+                        <i class="fas fa-bell"></i> Real-time Alert: Device
+                        activity detected!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Google Maps -->
+        <div id="map" style="height: 450px; display: none;"
+            class="mt-4 container"></div>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+        <script
+            src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"
+            async></script>
+        <script>
+    const API_URL = 'http://localhost:3000'; // Backend URL
+    const socket = io(API_URL);
+    let token = localStorage.getItem('token');
+    let userId = null;
+    let web3, account, contract;
+    let map, marker;
+    let mlModel;
+
+    const CONTRACT_ADDRESS = '0xYourDeployedContractAddress'; // Deploy on Sepolia testnet
+    const CONTRACT_ABI = [ // Simple Solidity ABI for TheftReport contract
+        {
+            "inputs": [{"internalType": "string", "name": "_imei", "type": "string"},
+                       {"internalType": "string", "name": "_description", "type": "string"}],
+            "name": "reportTheft",
+            "outputs": [],
+            "stateMutability": "nonpayable",
+            "type": "function"
+        },
+        {
+            "inputs": [{"internalType": "string", "name": "_imei", "type": "string"}],
+            "name": "getReport",
+            "outputs": [{"internalType": "string", "name": "", "type": "string"}],
+            "stateMutability": "view",
+            "type": "function"
+        }
+    ];
+
+    // Solidity Contract Example (Deploy separately)
+    // pragma solidity ^0.8.0;
+    // contract TheftReport {
+    //     mapping(string => string) public reports;
+    //     function reportTheft(string memory _imei, string memory _description) public {
+    //         reports[_imei] = _description;
+    //     }
+    //     function getReport(string memory _imei) public view returns (string memory) {
+    //         return reports[_imei];
+    //     }
+    // }
+
+    // Connect to Blockchain (Sepolia testnet)
+    async function connectWallet() {
+        if (window.ethereum) {
+            web3 = new Web3(window.ethereum);
+            try {
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                account = accounts[0];
+                contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                document.getElementById('connect-wallet').innerText = `Wallet: ${account.slice(0,6)}...`;
+            } catch (error) {
+                alert('Wallet connection failed');
+            }
+        } else {
+            alert('Install MetaMask!');
+        }
+    }
+
+    // IMEI Validation (Luhn)
+    function validateIMEI(imei) {
+        if (imei.length !== 15 || !/^\d{15}$/.test(imei)) return false;
+        let sum = 0;
+        for (let i = 0; i < 15; i++) {
+            let digit = parseInt(imei[i]);
+            if (i % 2 === 1) digit *= 2;
+            if (digit > 9) digit -= 9;
+            sum += digit;
+        }
+        return sum % 10 === 0;
+    }
+
+    // Auth Functions (using backend)
+    async function register(email, password) {
+        // Similar to previous, but omit for brevity
+    }
+
+    async function login(email, password) {
+        // Similar to previous
+    }
+
+    async function showDashboard() {
+        document.getElementById('auth-section').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'flex';
+        loadDevices();
+        loadStats();
+        socket.emit('join', userId);
+        await loadMLModel();
+    }
+
+    // Load Devices (from backend)
+    async function loadDevices() {
+        // Similar to previous, add blockchain tx link if reported
+    }
+
+    // Add Device
+    document.getElementById('add-device-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const imei = document.getElementById('imei').value;
+        if (!validateIMEI(imei)) return alert('Invalid IMEI');
+        // Call backend, then check with free IMEI API
+        const apiRes = await fetch(`https://api.imeicheck.com/v1/check?imei=${imei}`); // Placeholder API
+        const data = await apiRes.json();
+        if (data.blacklisted) alert('Device is blacklisted!');
+        // Proceed to add
+    });
+
+    // Report Theft with Blockchain
+    document.getElementById('report-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const imei = document.getElementById('report-imei').value;
+        const description = document.getElementById('description').value;
+        // Backend report
+        // Then log to blockchain
+        if (contract && account) {
+            try {
+                await contract.methods.reportTheft(imei, description).send({ from: account });
+                alert('Theft logged on blockchain!');
+                socket.emit('theft-reported', { imei, userId });
+            } catch (err) {
+                alert('Blockchain error: ' + err.message);
+            }
+        } else {
+            alert('Connect wallet first!');
+        }
+    });
+
+    // Check Status with API & Blockchain
+    async function checkStatus(imei) {
+        // API check
+        const res = await fetch(`https://api.imeicheck.com/v1/check?imei=${imei}`);
+        const data = await res.json();
+        alert(`Status: ${data.status}`);
+        // Blockchain check
+        if (contract) {
+            const report = await contract.methods.getReport(imei).call();
+            if (report) alert(`Blockchain Report: ${report}`);
+        }
+        // Map if location
+    }
+
+    // Init Map
+    function initMap(lat = 37.7749, lng = -122.4194) {
+        map = new google.maps.Map(document.getElementById('map'), { center: { lat, lng }, zoom: 12 });
+        marker = new google.maps.Marker({ position: { lat, lng }, map });
+    }
+
+    // Load Stats
+    async function loadStats() {
+        // Similar, use Chart.js
+    }
+
+    // Real-time Alerts
+    socket.on('alert', (data) => {
+        // Similar
+    });
+
+    // ML Model for Theft Risk Prediction (TensorFlow.js)
+    async function loadMLModel() {
+        // Simple model: Predict risk based on lat, lng, time (simulated training)
+        mlModel = tf.sequential();
+        mlModel.add(tf.layers.dense({ units: 10, inputShape: [3], activation: 'relu' }));
+        mlModel.add(tf.layers.dense({ units: 1, activation: 'sigmoid' }));
+        mlModel.compile({ optimizer: 'adam', loss: 'binaryCrossentropy', metrics: ['accuracy'] });
+
+        // Simulated data (high risk at night in certain areas)
+        const xs = tf.tensor2d([
+            [37.77, -122.42, 12], [37.77, -122.42, 22], // Low/high risk
+            [40.71, -74.00, 14], [40.71, -74.00, 2]   // NYC examples
+        ]);
+        const ys = tf.tensor2d([[0.2], [0.8], [0.3], [0.9]]); // Risk scores
+
+        await mlModel.fit(xs, ys, { epochs: 50 });
+        console.log('ML Model Trained');
+    }
+
+    document.getElementById('risk-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const lat = parseFloat(document.getElementById('lat').value);
+        const lng = parseFloat(document.getElementById('lng').value);
+        const time = parseFloat(document.getElementById('time').value);
+        const input = tf.tensor2d([[lat, lng, time]]);
+        const prediction = mlModel.predict(input);
+        const risk = (await prediction.data())[0];
+        const resultElem = document.getElementById('risk-result');
+        resultElem.textContent = `Theft Risk: ${(risk * 100).toFixed(2)}%`;
+        resultElem.className = risk > 0.5 ? 'risk-indicator high-risk' : 'risk-indicator';
+    });
+
+    // Event Listeners
+    document.getElementById('connect-wallet').addEventListener('click', connectWallet);
+    // Other listeners similar to previous
+
+    if (token) showDashboard();
+
+    // PWA Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js');
+    }
+</script>
+
+        <!-- Service Worker -->
+        <script>
+// sw.js: self.addEventListener('install', e => ...); // Similar to previous
+</script>
+    </body>
+</html>

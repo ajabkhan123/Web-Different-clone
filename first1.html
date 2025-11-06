@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IMEI Tracker Pro - Blockchain & AI</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #e0eafc, #cfdef3); 
+            min-height: 100vh; 
+        }
+        .navbar { 
+            background: linear-gradient(45deg, #4e54c8, #8f94fb); 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+        }
+        .card { 
+            border-radius: 20px; 
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15); 
+            transition: transform 0.3s ease; 
+        }
+        .card:hover { transform: translateY(-5px); }
+        .btn-primary { 
+            background: linear-gradient(45deg, #4e54c8, #8f94fb); 
+            border: none; 
+            border-radius: 10px; 
+            padding: 12px 24px; 
+        }
+        .btn-primary:hover { background: linear-gradient(45deg, #8f94fb, #4e54c8); }
+        .hero-section { 
+            background: url('https://source.unsplash.com/random/1600x900?tech') no-repeat center; 
+            background-size: cover; 
+            padding: 100px 0; 
+            color: white; 
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5); 
+        }
+        .chart-container { height: 350px; width: 100%; margin: 20px 0; }
+        .alert-box { 
+            display: none; 
+            background: #ffdd57; 
+            padding: 20px; 
+            border-radius: 15px; 
+            font-weight: bold; 
+            margin-top: 25px; 
+        }
+        .risk-indicator { color: #28a745; font-size: 1.2em; }
+        .high-risk { color: #dc3545; }
+        #map { height: 400px; border-radius: 15px; margin-top: 20px; }
+        .heatmap-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.4; }
+        .geofence-toggle { cursor: pointer; color: #007bff; }
+        /* Animations */
+        @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .slide-in { animation: slideIn 0.5s ease-in; }
+        @media (max-width: 768px) { 
+            .container { padding: 15px; } 
+            .hero-section { padding: 50px 0; } 
+        }
+    </style>
+    </head>
+    <body>
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand" href="#home">IMEI Tracker Pro</a>
+                <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link"
+                                href="#home">Home</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                href="#dashboard">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                href="#profile">Profile</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                id="connect-wallet">Connect Wallet</a></li>
+                        <li class="nav-item"><a class="nav-link" id="logout"
+                                style="cursor: pointer;">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Home Section -->
+        <section id="home" class="hero-section text-center">
+            <div class="container">
+                <h1 class="display-4 mb-4">Secure Your Device with Blockchain &
+                    AI</h1>
+                <p class="lead mb-4">Track stolen mobiles with immutable
+                    blockchain records and AI-driven theft risk prediction.</p>
+                <button class="btn btn-primary btn-lg" id="get-started-btn">Get
+                    Started</button>
+                <div class="row mt-5">
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h5>Blockchain Security</h5>
+                            <p>Immutable theft reports stored on Ethereum for
+                                transparency.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h5>AI Risk Prediction</h5>
+                            <p>Predict theft risks using machine learning based
+                                on location and time.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card p-3">
+                            <h5>Real-time Tracking</h5>
+                            <p>Monitor devices with geofencing and instant
+                                alerts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Auth Section -->
+        <section id="auth-section" class="container mt-5 slide-in"
+            style="display: none;">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card p-4">
+                        <h3 class="text-center mb-4">Login / Register</h3>
+                        <form id="auth-form">
+                            <div class="mb-3">
+                                <label for="email"
+                                    class="form-label">Email</label>
+                                <input type="email" class="form-control"
+                                    id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password"
+                                    class="form-label">Password</label>
+                                <input type="password" class="form-control"
+                                    id="password" required>
+                            </div>
+                            <button type="button"
+                                class="btn btn-primary w-100 mb-2"
+                                id="login-btn">Login</button>
+                            <button type="button"
+                                class="btn btn-secondary w-100"
+                                id="register-btn">Register</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="container mt-5 slide-in"
+            style="display: none;">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card p-3 mb-4">
+                        <h5>Add Device</h5>
+                        <form id="add-device-form">
+                            <div class="mb-3">
+                                <label for="imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="imei" pattern="\d{15}" required
+                                    title="15-digit IMEI">
+                            </div>
+                            <div class="mb-3">
+                                <label for="model" class="form-label">Device
+                                    Model</label>
+                                <input type="text" class="form-control"
+                                    id="model" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-primary w-100">Add
+                                Device</button>
+                        </form>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Report Theft (Blockchain Secured)</h5>
+                        <form id="report-form">
+                            <div class="mb-3">
+                                <label for="report-imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="report-imei" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="location"
+                                    class="form-label">Location</label>
+                                <input type="text" class="form-control"
+                                    id="location">
+                            </div>
+                            <div class="mb-3">
+                                <label for="description"
+                                    class="form-label">Description</label>
+                                <textarea class="form-control"
+                                    id="description"></textarea>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-danger w-100">Report & Log to
+                                Blockchain</button>
+                        </form>
+                    </div>
+                    <div class="card p-3">
+                        <h5>Theft Risk Prediction (AI)</h5>
+                        <form id="risk-form">
+                            <div class="mb-3">
+                                <label for="lat"
+                                    class="form-label">Latitude</label>
+                                <input type="number" class="form-control"
+                                    id="lat" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="lng"
+                                    class="form-label">Longitude</label>
+                                <input type="number" class="form-control"
+                                    id="lng" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="time" class="form-label">Time (Hour
+                                    0-23)</label>
+                                <input type="number" class="form-control"
+                                    id="time" min="0" max="23" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-info w-100">Predict Risk</button>
+                        </form>
+                        <p id="risk-result" class="risk-indicator mt-3"></p>
+                    </div>
+                    <div class="card p-3 mt-4">
+                        <h5>Geofencing Settings</h5>
+                        <form id="geofence-form">
+                            <div class="mb-3">
+                                <label for="geofence-imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="geofence-imei" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="radius" class="form-label">Radius
+                                    (meters)</label>
+                                <input type="number" class="form-control"
+                                    id="radius" min="100" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-success w-100">Set
+                                Geofence</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-3 mb-4">
+                        <h5>Your Devices</h5>
+                        <table class="table table-striped" id="devices-table">
+                            <thead>
+                                <tr><th>IMEI</th><th>Model</th><th>Status</th><th>Blockchain
+                                        Tx</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Real-time Device Activity Heatmap</h5>
+                        <div id="map"></div>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Analytics Dashboard</h5>
+                        <div class="chart-container">
+                            <canvas id="stats-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="alert-box" id="alert-box">
+                        <i class="fas fa-bell"></i> Real-time Alert: Device
+                        activity detected!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile" class="container mt-5 slide-in"
+            style="display: none;">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h3 class="text-center mb-4">User Profile</h3>
+                        <form id="profile-form">
+                            <div class="mb-3">
+                                <label for="profile-email"
+                                    class="form-label">Email</label>
+                                <input type="email" class="form-control"
+                                    id="profile-email" readonly>
+                            </div>
+                            <div class="mb-3">
+                                <label for="notification-pref"
+                                    class="form-label">Notification
+                                    Preference</label>
+                                <select class="form-control"
+                                    id="notification-pref">
+                                    <option value="email">Email</option>
+                                    <option value="sms">SMS</option>
+                                    <option value="push">Push
+                                        Notification</option>
+                                </select>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-primary w-100">Update
+                                Profile</button>
+                        </form>
+                        <div class="mt-4">
+                            <h5>Blockchain Transaction History</h5>
+                            <table class="table table-striped"
+                                id="tx-history-table">
+                                <thead>
+                                    <tr><th>IMEI</th><th>Transaction
+                                            Hash</th><th>Date</th></tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+        <script
+            src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap&libraries=visualization"
+            async></script>
+        <script>
+        const API_URL = 'http://localhost:3000';
+        const socket = io(API_URL);
+        let token = localStorage.getItem('token');
+        let userId = null;
+        let web3, account, contract;
+        let map, heatmap, geofenceCircle;
+        let mlModel;
+
+        const CONTRACT_ADDRESS = '0xYourDeployedContractAddress';
+        const CONTRACT_ABI = [/* Same as previous */];
+
+        // Navigation
+        function showSection(sectionId) {
+            ['home', 'auth-section', 'dashboard', 'profile'].forEach(id => {
+                document.getElementById(id).style.display = id === sectionId ? 'block' : 'none';
+            });
+        }
+
+        // Connect Wallet
+        async function connectWallet() {
+            if (window.ethereum) {
+                web3 = new Web3(window.ethereum);
+                try {
+                    const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                    account = accounts[0];
+                    contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                    document.getElementById('connect-wallet').innerText = `Wallet: ${account.slice(0,6)}...`;
+                } catch (error) {
+                    alert('Wallet connection failed: ' + error.message);
+                }
+            } else {
+                alert('Install MetaMask!');
+            }
+        }
+
+        // IMEI Validation
+        function validateIMEI(imei) {
+            if (imei.length !== 15 || !/^\d{15}$/.test(imei)) return false;
+            let sum = 0;
+            for (let i = 0; i < 15; i++) {
+                let digit = parseInt(imei[i]);
+                if (i % 2 === 1) digit *= 2;
+                if (digit > 9) digit -= 9;
+                sum += digit;
+            }
+            return sum % 10 === 0;
+        }
+
+        // Auth Functions
+        async function register(email, password) {
+            const res = await fetch(`${API_URL}/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (data.token) {
+                token = data.token;
+                localStorage.setItem('token', token);
+                userId = data.userId;
+                showSection('dashboard');
+            } else {
+                alert(data.error);
+            }
+        }
+
+        async function login(email, password) {
+            const res = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (data.token) {
+                token = data.token;
+                localStorage.setItem('token', token);
+                userId = data.userId;
+                showSection('dashboard');
+            } else {
+                alert(data.error);
+            }
+        }
+
+        // Load Devices
+        async function loadDevices() {
+            const res = await fetch(`${API_URL}/devices`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const devices = await res.json();
+            const tbody = document.querySelector('#devices-table tbody');
+            tbody.innerHTML = '';
+            devices.forEach(device => {
+                const txLink = device.txHash ? `<a href="https://sepolia.etherscan.io/tx/${device.txHash}" target="_blank">View</a>` : '-';
+                tbody.innerHTML += `<tr>
+                    <td>${device.imei}</td>
+                    <td>${device.model}</td>
+                    <td>${device.status}</td>
+                    <td>${txLink}</td>
+                    <td><button class="btn btn-sm btn-info" onclick="checkStatus('${device.imei}')">Check</button></td>
+                </tr>`;
+            });
+        }
+
+        // Add Device
+        document.getElementById('add-device-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('imei').value;
+            const model = document.getElementById('model').value;
+            if (!validateIMEI(imei)) return alert('Invalid IMEI');
+            const res = await fetch(`https://api.imeicheck.com/v1/check?imei=${imei}`);
+            const data = await res.json();
+            if (data.blacklisted) return alert('Device is blacklisted!');
+            const addRes = await fetch(`${API_URL}/device`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ imei, model })
+            });
+            if (addRes.ok) {
+                loadDevices();
+                alert('Device added');
+            }
+        });
+
+        // Report Theft
+        document.getElementById('report-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('report-imei').value;
+            const location = document.getElementById('location').value;
+            const description = document.getElementById('description').value;
+            const reportRes = await fetch(`${API_URL}/report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ imei, location, description })
+            });
+            if (reportRes.ok && contract && account) {
+                try {
+                    const tx = await contract.methods.reportTheft(imei, description).send({ from: account });
+                    await fetch(`${API_URL}/update-tx`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({ imei, txHash: tx.transactionHash })
+                    });
+                    alert('Theft reported and logged on blockchain!');
+                    socket.emit('theft-reported', { imei, userId, txHash: tx.transactionHash });
+                    loadDevices();
+                } catch (err) {
+                    alert('Blockchain error: ' + err.message);
+                }
+            }
+        });
+
+        // Check Status
+        async function checkStatus(imei) {
+            const res = await fetch(`https://api.imeicheck.com/v1/check?imei=${imei}`);
+            const data = await res.json();
+            alert(`Status: ${data.status || 'Unknown'}`);
+            if (contract) {
+                const report = await contract.methods.getReport(imei).call();
+                if (report) alert(`Blockchain Report: ${report}`);
+            }
+            if (data.location) {
+                document.getElementById('map').style.display = 'block';
+                initMap(data.location.lat, data.location.lng);
+            }
+        }
+
+        // Geofencing
+        document.getElementById('geofence-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('geofence-imei').value;
+            const radius = parseInt(document.getElementById('radius').value);
+            const res = await fetch(`${API_URL}/geofence`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ imei, radius, lat: 37.7749, lng: -122.4194 }) // Simulated center
+            });
+            if (res.ok) {
+                alert('Geofence set');
+                updateMapWithGeofence(37.7749, -122.4194, radius);
+            }
+        });
+
+        // Google Maps with Heatmap and Geofence
+        function initMap(lat = 37.7749, lng = -122.4194) {
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat, lng },
+                zoom: 12
+            });
+            // Simulated heatmap data (device activity locations)
+            const heatmapData = [
+                new google.maps.LatLng(37.7749, -122.4194),
+                new google.maps.LatLng(37.782, -122.415),
+                new google.maps.LatLng(37.770, -122.425)
+            ];
+            heatmap = new google.maps.visualization.HeatmapLayer({
+                data: heatmapData,
+                map: map,
+                radius: 20
+            });
+        }
+
+        function updateMapWithGeofence(lat, lng, radius) {
+            if (geofenceCircle) geofenceCircle.setMap(null);
+            geofenceCircle = new google.maps.Circle({
+                strokeColor: '#FF0000',
+                strokeOpacity: 0.8,
+                strokeWeight: 2,
+                fillColor: '#FF0000',
+                fillOpacity: 0.35,
+                map: map,
+                center: { lat, lng },
+                radius: radius
+            });
+        }
+
+        // Analytics Charts
+        async function loadStats() {
+            const res = await fetch(`${API_URL}/stats`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const stats = await res.json();
+            const ctx1 = document.getElementById('stats-chart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: ['Active', 'Stolen', 'Reported'],
+                    datasets: [{ data: [stats.active, stats.stolen, stats.reported], backgroundColor: ['#28a745', '#dc3545', '#ffc107'] }]
+                },
+                options: { responsive: true }
+            });
+            const ctx2 = document.getElementById('trend-chart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Theft Reports',
+                        data: [stats.monthly[0], stats.monthly[1], stats.monthly[2], stats.monthly[3], stats.monthly[4], stats.monthly[5]],
+                        borderColor: '#4e54c8',
+                        fill: false
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+
+        // ML Risk Prediction
+        async function loadMLModel() {
+            mlModel = tf.sequential();
+            mlModel.add(tf.layers.dense({ units: 16, inputShape: [3], activation: 'relu' }));
+            mlModel.add(tf.layers.dense({ units: 8, activation: 'relu' }));
+            mlModel.add(tf.layers.dense({ units: 1, activation: 'sigmoid' }));
+            mlModel.compile({ optimizer: 'adam', loss: 'binaryCrossentropy', metrics: ['accuracy'] });
+            const xs = tf.tensor2d([
+                [37.7749, -122.4194, 12], [37.7749, -122.4194, 22],
+                [40.7128, -74.0060, 14], [40.7128, -74.0060, 2]
+            ]);
+            const ys = tf.tensor2d([[0.2], [0.8], [0.3], [0.9]]);
+            await mlModel.fit(xs, ys, { epochs: 100 });
+            console.log('ML Model Trained');
+        }
+
+        document.getElementById('risk-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const lat = parseFloat(document.getElementById('lat').value);
+            const lng = parseFloat(document.getElementById('lng').value);
+            const time = parseFloat(document.getElementById('time').value);
+            const input = tf.tensor2d([[lat, lng, time]]);
+            const prediction = mlModel.predict(input);
+            const risk = (await prediction.data())[0];
+            const resultElem = document.getElementById('risk-result');
+            resultElem.textContent = `Theft Risk: ${(risk * 100).toFixed(2)}%`;
+            resultElem.className = risk > 0.5 ? 'risk-indicator high-risk' : 'risk-indicator';
+        });
+
+        // Profile Management
+        async function loadProfile() {
+            const res = await fetch(`${API_URL}/profile`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            document.getElementById('profile-email').value = data.email;
+            document.getElementById('notification-pref').value = data.notificationPref || 'email';
+            const txRes = await fetch(`${API_URL}/tx-history`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const txs = await txRes.json();
+            const tbody = document.querySelector('#tx-history-table tbody');
+            tbody.innerHTML = '';
+            txs.forEach(tx => {
+                tbody.innerHTML += `<tr><td>${tx.imei}</td><td><a href="https://sepolia.etherscan.io/tx/${tx.txHash}" target="_blank">${tx.txHash.slice(0,10)}...</a></td><td>${tx.date}</td></tr>`;
+            });
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const notificationPref = document.getElementById('notification-pref').value;
+            const res = await fetch(`${API_URL}/profile`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ notificationPref })
+            });
+            if (res.ok) alert('Profile updated');
+        });
+
+        // Real-time Alerts
+        socket.on('alert', (data) => {
+            const alertBox = document.getElementById('alert-box');
+            alertBox.innerHTML = `<i class="fas fa-bell"></i> Alert: Activity on IMEI ${data.imei}!`;
+            alertBox.style.display = 'block';
+            if ('serviceWorker' in navigator && 'PushManager' in window) {
+                navigator.serviceWorker.ready.then(reg => reg.showNotification('Device Alert', { body: `Activity on ${data.imei}` }));
+            }
+        });
+
+        socket.on('geofence-breach', (data) => {
+            alert(`Geofence Breach: Device ${data.imei} moved outside radius at (${data.lat}, ${data.lng})`);
+            updateMapWithGeofence(data.lat, data.lng, data.radius);
+        });
+
+        // Event Listeners
+        document.getElementById('get-started-btn').addEventListener('click', () => showSection('auth-section'));
+        document.getElementById('connect-wallet').addEventListener('click', connectWallet);
+        document.getElementById('logout').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            showSection('home');
+        });
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = e.target.getAttribute('href').slice(1);
+                showSection(section);
+                if (section === 'dashboard' && token) {
+                    loadDevices();
+                    loadStats();
+                    socket.emit('join', userId);
+                    loadMLModel();
+                } else if (section === 'profile' && token) {
+                    loadProfile();
+                }
+            });
+        });
+        if (token) showSection('dashboard');
+        else showSection('home');
+
+        // PWA Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(() => console.log('Service Worker Registered'));
+        }
+    </script>
+
+        <!-- Service Worker (sw.js) -->
+        <script>
+    // Save as sw.js in root
+    self.addEventListener('install', e => e.waitUntil(caches.open('imei-cache').then(cache => cache.addAll(['/', '/index.html', '/styles.css']))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(res => res || fetch(e.request))));
+    self.addEventListener('push', e => {
+        const data = e.data.json();
+        self.registration.showNotification(data.title, { body: data.body });
+    });
+    </script>
+    </body>
+</html>

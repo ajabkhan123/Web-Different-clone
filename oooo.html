@@ -1,0 +1,1130 @@
+```html
+// index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic University LMS with IMEI - 2025 Master's Edition</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="manifest" href="/manifest.json">
+</head>
+<body>
+    <div id="root"></div>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/framer-motion@7.0.0/dist/framer-motion.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/i18next@21.9.0/dist/umd/i18next.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-i18next@11.18.0/dist/umd/react-i18next.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.5.0/dist/socket.io.min.js"></script>
+    <script type="module">
+        // Inline all JavaScript code below
+        {{JS_CODE}}
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
+</body>
+</html>
+
+// manifest.json
+{
+    "name": "Futuristic University LMS with IMEI",
+    "short_name": "LMS 2025",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#007bff",
+    "icons": [
+        {
+            "src": "/icon.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        }
+    ]
+}
+
+// sw.js
+self.addEventListener('install', event => {
+    event.waitUntil(
+        caches.open('lms-cache-v4').then(cache => {
+            return cache.addAll([
+                '/',
+                '/index.html',
+                '/css/tailwind.min.css'
+            ]);
+        })
+    );
+});
+
+self.addEventListener('fetch', event => {
+    event.respondWith(
+        caches.match(event.request).then(response => {
+            return response || fetch(event.request).then(res => {
+                return caches.open('lms-cache-v4').then(cache => {
+                    cache.put(event.request, res.clone());
+                    return res;
+                });
+            });
+        })
+    );
+});
+
+self.addEventListener('sync', event => {
+    if (event.tag === 'sync-data') {
+        event.waitUntil(syncData());
+    }
+});
+
+async function syncData() {
+    // Simulate syncing offline data
+}
+
+// IndexedDB for offline data (including IMEI)
+const dbPromise = indexedDB.open('lmsDB', 3);
+dbPromise.onupgradeneeded = event => {
+    const db = event.target.result;
+    db.createObjectStore('courses', { keyPath: 'id' });
+    db.createObjectStore('quizzes', { keyPath: 'id' });
+    db.createObjectStore('devices', { keyPath: 'imei' });
+    db.createObjectStore('userProgress', { keyPath: 'userId' });
+};
+
+// tailwind.css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.fade-in {
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ai-recommendation {
+    @apply p-4 bg-blue-100 dark:bg-blue-900 rounded-lg mb-6;
+}
+
+.vr-container {
+    @apply h-96 bg-black text-white flex items-center justify-center;
+}
+
+.microlearning-card {
+    @apply border p-4 m-2 rounded-lg shadow cursor-pointer;
+}
+
+.social-post {
+    @apply p-4 bg-white dark:bg-gray-800 rounded-lg shadow mb-4;
+}
+
+.blockchain-cert {
+    @apply bg-green-100 dark:bg-green-900 p-2 rounded mt-2;
+}
+
+.progress-bar {
+    @apply bg-gray-200 rounded h-5;
+}
+
+.progress-fill {
+    @apply bg-green-500 h-full rounded transition-width duration-300;
+}
+
+.imei-input {
+    @apply w-full p-2 mb-4 border rounded dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500;
+}
+
+.theme-toggle {
+    @apply bg-gray-700 px-4 py-2 rounded hover:bg-gray-600;
+}
+
+// i18n.js
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
+
+i18next.use(initReactI18next).init({
+    resources: {
+        en: {
+            translation: {
+                title: 'Futuristic University LMS with IMEI',
+                auth: {
+                    login: 'Login',
+                    signup: 'Sign Up',
+                    username: 'Username',
+                    password: 'Password',
+                    email: 'Email',
+                    mfa: 'MFA Code (Biometric/Voice Placeholder)',
+                    imei: 'Device IMEI',
+                    switchToSignup: 'Create an account',
+                    switchToLogin: 'Already have an account?',
+                    cancel: 'Cancel',
+                    error: 'All fields are required',
+                    imeiInvalid: 'Invalid IMEI (must be 15 digits)',
+                    voicePrompt: 'Speak to authenticate'
+                },
+                nav: {
+                    home: 'Home',
+                    about: 'About',
+                    courses: 'Courses',
+                    quizzes: 'Quizzes',
+                    forum: 'Forum',
+                    vr: 'VR Classroom',
+                    profile: 'Profile'
+                },
+                dashboard: {
+                    title: 'Dashboard',
+                    aiRecommendations: 'AI Recommendations',
+                    gamification: 'Gamification',
+                    points: 'Points: {{points}}',
+                    badges: 'Badges',
+                    analytics: 'Learning Analytics',
+                    analyticsChart: 'Progress Chart',
+                    leaderboard: 'Leaderboard',
+                    microlearning: 'Microlearning Modules',
+                    device: 'Registered Device'
+                },
+                about: {
+                    title: 'About Us',
+                    description: 'A next-generation LMS with IMEI-based device authentication and AI-driven learning for 2025-2030.',
+                    vision: 'Our Vision',
+                    visionText: 'Empowering global learners with AI, VR, blockchain, and secure device tracking.',
+                    team: 'Our Team'
+                },
+                search: {
+                    placeholder: 'Search courses, quizzes, or IMEI...'
+                },
+                courses: {
+                    title: 'Courses',
+                    defaultDescription: 'Learn at your own pace',
+                    start: 'Start Module'
+                },
+                quizzes: {
+                    title: 'Quizzes',
+                    takeQuiz: 'Take Quiz',
+                    question: 'Question {{number}}',
+                    submit: 'Submit Answer'
+                },
+                forum: {
+                    title: 'Social Forum',
+                    placeholder: 'Share your thoughts...',
+                    post: 'Post',
+                    peerReview: 'Peer Review'
+                },
+                vr: {
+                    title: 'Virtual Classroom',
+                    loading: 'Loading VR Experience...',
+                    enter: 'Enter VR',
+                    noDevice: 'Please register a device to access VR Classroom'
+                },
+                profile: {
+                    title: 'Profile',
+                    mintCert: 'Mint NFT Certificate',
+                    certStatus: 'Certificate Status',
+                    devices: 'Registered Devices'
+                },
+                theme: {
+                    toggle: 'Toggle Theme'
+                }
+            }
+        },
+        es: {
+            translation: {
+                title: 'LMS Universitario Futurista con IMEI',
+                auth: {
+                    login: 'Iniciar Sesión',
+                    signup: 'Registrarse',
+                    username: 'Nombre de usuario',
+                    password: 'Contraseña',
+                    email: 'Correo electrónico',
+                    mfa: 'Código MFA (Marcador biométrico/voz)',
+                    imei: 'IMEI del dispositivo',
+                    switchToSignup: 'Crear una cuenta',
+                    switchToLogin: '¿Ya tienes una cuenta?',
+                    cancel: 'Cancelar',
+                    error: 'Todos los campos son obligatorios',
+                    imeiInvalid: 'IMEI no válido (debe tener 15 dígitos)',
+                    voicePrompt: 'Habla para autenticarte'
+                }
+            }
+        },
+        zh: {
+            translation: {
+                title: '未来大学 LMS 与 IMEI',
+                auth: {
+                    login: '登录',
+                    signup: '注册',
+                    username: '用户名',
+                    password: '密码',
+                    email: '电子邮件',
+                    mfa: '多因素认证代码（生物识别/语音占位符）',
+                    imei: '设备 IMEI',
+                    switchToSignup: '创建账户',
+                    switchToLogin: '已有账户？',
+                    cancel: '取消',
+                    error: '所有字段均为必填',
+                    imeiInvalid: '无效 IMEI（必须为 15 位数字）',
+                    voicePrompt: '语音认证'
+                }
+            }
+        }
+    },
+    lng: 'en',
+    fallbackLng: 'en',
+    interpolation: { escapeValue: false }
+});
+
+// mockApi.js
+const mockApi = {
+    getCourses: () => [
+        { id: 'CS101', name: 'Computer Science 101', description: 'Intro to CS', difficulty: 1 },
+        { id: 'MATH201', name: 'Mathematics 201', description: 'Calculus', difficulty: 2 },
+        { id: 'AI301', name: 'AI Fundamentals', description: 'Learn AI basics', difficulty: 3 }
+    ],
+    getQuizzes: () => [
+        { id: 'Q1', question: 'What is 2+2?', options: ['3', '4', '5'], answer: '4', difficulty: 1 },
+        { id: 'Q2', question: 'What is Python?', options: ['Language', 'Snake', 'Both'], answer: 'Language', difficulty: 2 }
+    ],
+    search: (query) => {
+        const data = [
+            { title: 'CS101: Intro to CS', type: 'course', id: 'CS101' },
+            { title: 'Calculus Basics', type: 'course', id: 'MATH201' },
+            { title: 'Quiz: Algebra', type: 'quiz', id: 'Q1' },
+            { title: 'AI Fundamentals', type: 'course', id: 'AI301' },
+            { title: 'IMEI: 123456789012345', type: 'device', id: '123456789012345' }
+        ];
+        return data.filter(item => item.title.toLowerCase().includes(query.toLowerCase()));
+    },
+    validateIMEI: (imei) => {
+        if (!/^\d{15}$/.test(imei)) return false;
+        // Luhn algorithm for IMEI validation
+        let sum = 0;
+        for (let i = 0; i < 14; i++) {
+            let digit = parseInt(imei[i]);
+            if (i % 2 === 1) {
+                digit *= 2;
+                digit = Math.floor(digit / 10) + (digit % 10);
+            }
+            sum += digit;
+        }
+        const checkDigit = (10 - (sum % 10)) % 10;
+        return checkDigit === parseInt(imei[14]);
+    },
+    registerDevice: (imei) => {
+        return { imei, status: 'registered', timestamp: new Date().toISOString(), blockchainTx: `0x${imei}123` };
+    }
+};
+
+// AppContext.js
+import React, { createContext, useState, useEffect, Suspense } from 'react';
+import * as tf from '@tensorflow/tfjs';
+import Web3 from 'web3';
+
+export const AppContext = createContext();
+
+export const AppProvider = ({ children }) => {
+    const [user, setUser] = useState(null);
+    const [data, setData] = useState({
+        courses: [],
+        quizzes: [],
+        assignments: [],
+        aiRecommendations: [],
+        blockchainCert: null,
+        registeredDevices: []
+    });
+    const [theme, setTheme] = useState('light');
+
+    useEffect(() => {
+        const loadModel = async () => {
+            // Advanced TensorFlow.js model for adaptive learning
+            const userPerformance = mockApi.getQuizzes().map(q => q.score || 0.5);
+            const input = tf.tensor2d([userPerformance], [1, userPerformance.length]);
+            const model = tf.sequential();
+            model.add(tf.layers.dense({ units: 20, inputShape: [userPerformance.length], activation: 'relu' }));
+            model.add(tf.layers.dense({ units: 10, activation: 'relu' }));
+            model.add(tf.layers.dense({ units: 1, activation: 'sigmoid' }));
+            // Simulate training
+            await model.compile({ optimizer: 'adam', loss: 'binaryCrossentropy' });
+            const prediction = model.predict(input).dataSync()[0];
+            const recommendedCourses = mockApi.getCourses().filter(c => c.difficulty <= Math.round(prediction * 3) + 1);
+            setData({
+                ...data,
+                courses: mockApi.getCourses(),
+                quizzes: mockApi.getQuizzes(),
+                aiRecommendations: recommendedCourses.map(c => `Recommended: ${c.name} (Difficulty: ${c.difficulty})`),
+                registeredDevices: [mockApi.registerDevice('123456789012345')]
+            });
+        };
+        loadModel();
+
+        // Blockchain cert with IMEI
+        const web3 = new Web3('https://sepolia.infura.io/v3/YOUR_INFURA_KEY');
+        window.mintCert = async (courseId, imei) => {
+            setData({ ...data, blockchainCert: `NFT Cert for ${courseId} on device ${imei}: TxHash${imei}123` });
+        };
+    }, []);
+
+    return (
+        <AppContext.Provider value={{ user, setUser, data, setData, theme, setTheme }}>
+            <Suspense fallback={<div>Loading...</div>}>
+                {children}
+            </Suspense>
+        </AppContext.Provider>
+    );
+};
+
+// components/AuthModal.jsx
+import React, { useState, useContext } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const AuthModal = ({ onClose }) => {
+    const { setUser, data, setData } = useContext(AppContext);
+    const { t } = useTranslation();
+    const [isLogin, setIsLogin] = useState(true);
+    const [formData, setFormData] = useState({ username: '', password: '', email: '', mfaCode: '', imei: '' });
+    const [error, setError] = useState('');
+
+    const handleVoiceAuth = () => {
+        if ('webkitSpeechRecognition' in window) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.lang = t('code');
+            recognition.onresult = (event) => {
+                setFormData({ ...formData, mfaCode: event.results[0][0].transcript });
+            };
+            recognition.start();
+        } else {
+            setError('Voice authentication not supported');
+        }
+    };
+
+    const handleSubmit = async () => {
+        if (!formData.username || !formData.password || (!isLogin && !formData.email) || !formData.imei) {
+            setError(t('auth.error'));
+            return;
+        }
+        if (!mockApi.validateIMEI(formData.imei)) {
+            setError(t('auth.imeiInvalid'));
+            return;
+        }
+        if (isLogin) {
+            setUser({ username: formData.username, did: 'did:ethr:0x123', imei: formData.imei });
+            setData({ ...data, registeredDevices: [...data.registeredDevices, mockApi.registerDevice(formData.imei)] });
+            onClose();
+        } else {
+            setUser({ username: formData.username, email: formData.email, did: 'did:ethr:0x456', imei: formData.imei });
+            setData({ ...data, registeredDevices: [...data.registeredDevices, mockApi.registerDevice(formData.imei)] });
+            onClose();
+        }
+        // Simulate haptic feedback
+        if (navigator.vibrate) navigator.vibrate(200);
+    };
+
+    return (
+        <motion.div
+            className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+        >
+            <motion.div
+                className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md"
+                initial={{ scale: 0.8 }}
+                animate={{ scale: 1 }}
+            >
+                <h2 className="text-xl mb-4">{isLogin ? t('auth.login') : t('auth.signup')}</h2>
+                {error && <p className="text-red-500 mb-4">{error}</p>}
+                <input
+                    type="text"
+                    placeholder={t('auth.username')}
+                    value={formData.username}
+                    onChange={e => setFormData({ ...formData, username: e.target.value })}
+                    className="imei-input"
+                    aria-label={t('auth.username')}
+                />
+                <input
+                    type="password"
+                    placeholder={t('auth.password')}
+                    value={formData.password}
+                    onChange={e => setFormData({ ...formData, password: e.target.value })}
+                    className="imei-input"
+                    aria-label={t('auth.password')}
+                />
+                {!isLogin && (
+                    <input
+                        type="email"
+                        placeholder={t('auth.email')}
+                        value={formData.email}
+                        onChange={e => setFormData({ ...formData, email: e.target.value })}
+                        className="imei-input"
+                        aria-label={t('auth.email')}
+                    />
+                )}
+                <div className="flex items-center mb-4">
+                    <input
+                        type="text"
+                        placeholder={t('auth.mfa')}
+                        value={formData.mfaCode}
+                        onChange={e => setFormData({ ...formData, mfaCode: e.target.value })}
+                        className="imei-input flex-1"
+                        aria-label={t('auth.mfa')}
+                    />
+                    <button
+                        onClick={handleVoiceAuth}
+                        className="ml-2 bg-gray-500 text-white p-2 rounded hover:bg-gray-600"
+                        aria-label={t('auth.voicePrompt')}
+                    >
+                        🎤
+                    </button>
+                </div>
+                <input
+                    type="text"
+                    placeholder={t('auth.imei')}
+                    value={formData.imei}
+                    onChange={e => setFormData({ ...formData, imei: e.target.value })}
+                    className="imei-input"
+                    aria-label={t('auth.imei')}
+                />
+                <button
+                    onClick={handleSubmit}
+                    className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+                    aria-label={isLogin ? t('auth.login') : t('auth.signup')}
+                >
+                    {isLogin ? t('auth.login') : t('auth.signup')}
+                </button>
+                <button
+                    onClick={() => setIsLogin(!isLogin)}
+                    className="w-full mt-2 text-blue-500 hover:underline"
+                    aria-label={isLogin ? t('auth.switchToSignup') : t('auth.switchToLogin')}
+                >
+                    {isLogin ? t('auth.switchToSignup') : t('auth.switchToLogin')}
+                </button>
+                <button
+                    onClick={onClose}
+                    className="w-full mt-2 text-gray-500 hover:underline"
+                    aria-label={t('auth.cancel')}
+                >
+                    {t('auth.cancel')}
+                </button>
+            </motion.div>
+        </motion.div>
+    );
+};
+
+// components/HomeDashboard.jsx
+import React, { useEffect, useContext, lazy } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+import Chart from 'chart.js/auto';
+
+const MicrolearningCard = ({ course }) => {
+    const { t } = useTranslation();
+    return (
+        <motion.div
+            className="microlearning-card p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+        >
+            <h4 className="font-bold">{course.name}</h4>
+            <p>{course.description || t('courses.defaultDescription')}</p>
+            <button className="mt-2 bg-green-500 text-white p-2 rounded hover:bg-green-600">{t('courses.start')}</button>
+        </motion.div>
+    );
+};
+
+const HomeDashboard = () => {
+    const { user, data } = useContext(AppContext);
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        const ctx = document.getElementById('analyticsChart')?.getContext('2d');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{ 
+                        label: t('dashboard.progress'), 
+                        data: [65, 59, 80, 81, 56, 55], 
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.2)',
+                        fill: true 
+                    }]
+                },
+                options: { 
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+    }, [t]);
+
+    const points = data.quizzes.length * 10 + data.assignments.length * 5 + (user?.imei ? 20 : 0);
+    const badges = points > 50 ? ['Master Learner', 'AI Pro', 'Device Verified'] : [];
+
+    return (
+        <motion.section
+            id="dashboard"
+            className="fade-in"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+        >
+            <h2 className="text-2xl mb-4">{t('dashboard.title')}</h2>
+            {user?.imei && (
+                <div className="p-4 bg-green-100 dark:bg-green-900 rounded-lg mb-6">
+                    <h3>{t('dashboard.device')}</h3>
+                    <p>IMEI: {user.imei} (Verified)</p>
+                </div>
+            )}
+            <div className="ai-recommendation p-4 bg-blue-100 rounded-lg mb-6">
+                <h3>{t('dashboard.aiRecommendations')}</h3>
+                <ul>
+                    {data.aiRecommendations.map((rec, i) => (
+                        <li key={i} className="mt-2">{rec}</li>
+                    ))}
+                </ul>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="card p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <h3>{t('dashboard.gamification')}</h3>
+                    <p>{t('dashboard.points', { points })}</p>
+                    <p>{t('dashboard.badges')}: {badges.join(', ')}</p>
+                    <div className="progress-bar bg-gray-200 rounded h-5 mt-2">
+                        <div className="progress-fill bg-green-500 h-full rounded" style={{ width: `${Math.min(points, 100)}%` }}></div>
+                    </div>
+                </div>
+                <div className="card p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <h3>{t('dashboard.analytics')}</h3>
+                    <canvas id="analyticsChart" aria-label={t('dashboard.analyticsChart')}></canvas>
+                </div>
+                <div className="card p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <h3>{t('dashboard.leaderboard')}</h3>
+                    <ul>
+                        {[{ name: 'User1', points: 120 }, { name: 'User2', points: 100 }, { name: user?.username || 'Guest', points }].map((u, i) => (
+                            <li key={i} className={u.name === user?.username ? 'font-bold' : ''}>{u.name}: {u.points} {t('dashboard.points')}</li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+            <div className="mt-6">
+                <h3>{t('dashboard.microlearning')}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {data.courses.map(course => (
+                        <MicrolearningCard key={course.id} course={course} />
+                    ))}
+                </div>
+            </div>
+        </motion.section>
+    );
+};
+
+// components/AboutPage.jsx
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const AboutPage = () => {
+    const { t } = useTranslation();
+
+    return (
+        <motion.section
+            id="about"
+            className="fade-in"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+        >
+            <h2 className="text-2xl mb-4">{t('about.title')}</h2>
+            <div className="prose dark:prose-invert">
+                <p>{t('about.description')}</p>
+                <h3>{t('about.vision')}</h3>
+                <p>{t('about.visionText')}</p>
+                <h3>{t('about.team')}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[
+                        { name: 'Dr. AI', role: 'AI Lead' },
+                        { name: 'Prof. Web3', role: 'Blockchain & IMEI Expert' },
+                        { name: 'VR Guru', role: 'Metaverse Specialist' },
+                        { name: 'Dr. UX', role: 'Accessibility Specialist' }
+                    ].map((member, i) => (
+                        <motion.div
+                            key={i}
+                            className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+                            whileHover={{ scale: 1.05 }}
+                            transition={{ type: 'spring', stiffness: 300 }}
+                        >
+                            <h4>{member.name}</h4>
+                            <p>{member.role}</p>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
+        </motion.section>
+    );
+};
+
+// components/SearchBar.jsx
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const SearchBar = () => {
+    const { t } = useTranslation();
+    const [query, setQuery] = useState('');
+    const [results, setResults] = useState([]);
+    const [isFocused, setIsFocused] = useState(false);
+
+    useEffect(() => {
+        if (query.length > 2) {
+            const filtered = mockApi.search(query);
+            setResults(filtered);
+        } else {
+            setResults([]);
+        }
+    }, [query]);
+
+    return (
+        <div className="relative w-64">
+            <input
+                type="text"
+                placeholder={t('search.placeholder')}
+                value={query}
+                onChange={e => setQuery(e.target.value)}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+                className="imei-input"
+                aria-label={t('search.placeholder')}
+            />
+            {isFocused && results.length > 0 && (
+                <div className="absolute w-full bg-white dark:bg-gray-800 border rounded shadow-lg mt-1 z-10">
+                    {results.map((result, i) => (
+                        <div key={i} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+                            {result.title} ({result.type})
+                        </div>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
+// components/VRClassroom.jsx
+import React, { useEffect, useContext } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+
+const VRClassroom = () => {
+    const { user } = useContext(AppContext);
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        if (!user?.imei) return;
+        const scene = document.createElement('a-scene');
+        scene.setAttribute('vr-mode-ui', 'enabled: true');
+        scene.setAttribute('embedded', '');
+        scene.innerHTML = `
+            <a-sky color="#ECECEC"></a-sky>
+            <a-box position="0 1 -5" rotation="0 45 0" color="#4CC3D9" scale="1 1 1"></a-box>
+            <a-sphere position="2 1.25 -5" radius="1.25" color="#EF2D5E"></a-sphere>
+            <a-text value="Virtual Classroom - Device ${user.imei}" position="-2 2 -5" color="black" scale="2 2 2"></a-text>
+            <a-camera></a-camera>
+        `;
+        document.querySelector('.vr-container')?.appendChild(scene);
+        return () => scene.remove();
+    }, [user]);
+
+    return (
+        <section id="vr" className="fade-in">
+            <h2 className="text-2xl mb-4">{t('vr.title')}</h2>
+            {!user?.imei ? (
+                <p className="text-red-500">{t('vr.noDevice')}</p>
+            ) : (
+                <>
+                    <div className="vr-container h-96 bg-black text-white flex items-center justify-center">
+                        {t('vr.loading')}
+                    </div>
+                    <button className="mt-2 bg-blue-500 text-white p-2 rounded hover:bg-blue-600">{t('vr.enter')}</button>
+                </>
+            )}
+        </section>
+    );
+};
+
+// components/SocialForum.jsx
+import React, { useState, useEffect, useContext } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import { io } from 'socket.io-client';
+import { motion } from 'framer-motion';
+
+const SocialForum = () => {
+    const { user } = useContext(AppContext);
+    const { t } = useTranslation();
+    const [posts, setPosts] = useState([]);
+    const [newPost, setNewPost] = useState('');
+    const [review, setReview] = useState('');
+
+    useEffect(() => {
+        const socket = io('http://localhost:3000');
+        socket.on('new-post', post => {
+            setPosts(prev => [...prev, post]);
+        });
+        socket.on('new-review', review => {
+            setPosts(prev => prev.map(p => p.id === review.postId ? { ...p, reviews: [...(p.reviews || []), review] } : p));
+        });
+        return () => socket.disconnect();
+    }, []);
+
+    const handlePost = () => {
+        if (newPost.trim() && user?.imei) {
+            const post = { id: Date.now(), user: user.username, text: newPost, date: new Date().toLocaleString(), device: user.imei, reviews: [] };
+            setPosts([...posts, post]);
+            setNewPost('');
+        }
+    };
+
+    const handleReview = (postId) => {
+        if (review.trim() && user?.imei) {
+            const reviewData = { postId, user: user.username, text: review, device: user.imei };
+            setPosts(prev => prev.map(p => p.id === postId ? { ...p, reviews: [...(p.reviews || []), reviewData] } : p));
+            setReview('');
+        }
+    };
+
+    return (
+        <motion.section
+            id="forum"
+            className="fade-in"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+        >
+            <h2 className="text-2xl mb-4">{t('forum.title')}</h2>
+            {!user?.imei ? (
+                <p className="text-red-500">Please register a device to participate in the forum</p>
+            ) : (
+                <>
+                    <div className="mb-4">
+                        <textarea
+                            value={newPost}
+                            onChange={e => setNewPost(e.target.value)}
+                            placeholder={t('forum.placeholder')}
+                            className="imei-input"
+                            aria-label={t('forum.placeholder')}
+                        />
+                        <button onClick={handlePost} className="mt-2 bg-blue-500 text-white p-2 rounded hover:bg-blue-600">{t('forum.post')}</button>
+                    </div>
+                    <ul className="social-feed">
+                        {posts.map((post, i) => (
+                            <motion.li
+                                key={i}
+                                className="social-post p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+                                initial={{ y: 20 }}
+                                animate={{ y: 0 }}
+                                transition={{ delay: i * 0.1 }}
+                            >
+                                <strong>{post.user}</strong> (Device: {post.device}): {post.text} <small className="text-gray-500">{post.date}</small>
+                                <div className="mt-2">
+                                    <textarea
+                                        placeholder={t('forum.peerReview')}
+                                        onChange={e => setReview(e.target.value)}
+                                        className="imei-input"
+                                        aria-label={t('forum.peerReview')}
+                                    />
+                                    <button
+                                        onClick={() => handleReview(post.id)}
+                                        className="mt-2 bg-gray-500 text-white p-2 rounded hover:bg-gray-600"
+                                    >
+                                        {t('forum.peerReview')}
+                                    </button>
+                                    {post.reviews?.map((r, j) => (
+                                        <p key={j} className="mt-2 text-sm">Review by {r.user} (Device: {r.device}): {r.text}</p>
+                                    ))}
+                                </div>
+                            </motion.li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </motion.section>
+    );
+};
+
+// components/Courses.jsx
+import React, { useContext } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const Courses = () => {
+    const { t } = useTranslation();
+    const { data, user } = useContext(AppContext);
+
+    return (
+        <motion.section
+            id="courses"
+            className="fade-in"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+        >
+            <h2 className="text-2xl mb-4">{t('courses.title')}</h2>
+            {!user?.imei ? (
+                <p className="text-red-500">Please register a device to access courses</p>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {data.courses.map(course => (
+                        <motion.div
+                            key={course.id}
+                            className="microlearning-card p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                        >
+                            <h4 className="font-bold">{course.name}</h4>
+                            <p>Difficulty: {course.difficulty}</p>
+                            <p>{course.description || t('courses.defaultDescription')}</p>
+                            <button className="mt-2 bg-green-500 text-white p-2 rounded hover:bg-green-600">{t('courses.start')}</button>
+                        </motion.div>
+                    ))}
+                </div>
+            )}
+        </motion.section>
+    );
+};
+
+// components/Quizzes.jsx
+import React, { useState, useContext } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const Quizzes = () => {
+    const { t } = useTranslation();
+    const { data, user } = useContext(AppContext);
+    const [currentQuiz, setCurrentQuiz] = useState(null);
+    const [answer, setAnswer] = useState('');
+    const [score, setScore] = useState(0);
+
+    const handleStartQuiz = (quiz) => {
+        setCurrentQuiz(quiz);
+    };
+
+    const handleSubmitAnswer = () => {
+        if (answer === currentQuiz.answer) {
+            setScore(score + 10);
+            alert('Correct!');
+        } else {
+            alert('Try again!');
+        }
+        setAnswer('');
+        setCurrentQuiz(null);
+        // Simulate haptic feedback
+        if (navigator.vibrate) navigator.vibrate(200);
+    };
+
+    return (
+        <motion.section
+            id="quizzes"
+            className="fade-in"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+        >
+            <h2 className="text-2xl mb-4">{t('quizzes.title')}</h2>
+            {!user?.imei ? (
+                <p className="text-red-500">Please register a device to access quizzes</p>
+            ) : currentQuiz ? (
+                <div className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+                    <h3>{t('quizzes.question', { number: currentQuiz.id.replace('Q', '') })}</h3>
+                    <p>{currentQuiz.question}</p>
+                    <div className="mt-2">
+                        {currentQuiz.options.map((option, i) => (
+                            <button
+                                key={i}
+                                onClick={() => setAnswer(option)}
+                                className={`p-2 m-1 rounded ${answer === option ? 'bg-blue-500 text-white' : 'bg-gray-200 dark:bg-gray-700'}`}
+                            >
+                                {option}
+                            </button>
+                        ))}
+                    </div>
+                    <button
+                        onClick={handleSubmitAnswer}
+                        className="mt-4 bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+                    >
+                        {t('quizzes.submit')}
+                    </button>
+                    <p className="mt-2">Score: {score}</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {data.quizzes.map(quiz => (
+                        <div key={quiz.id} className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+                            <h4>{quiz.question}</h4>
+                            <p>Difficulty: {quiz.difficulty}</p>
+                            <button
+                                onClick={() => handleStartQuiz(quiz)}
+                                className="mt-2 bg-green-500 text-white p-2 rounded hover:bg-green-600"
+                            >
+                                {t('quizzes.takeQuiz')}
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
+        </motion.section>
+    );
+};
+
+// components/Profile.jsx
+import React, { useContext } from 'react';
+import { AppContext } from '../AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const Profile = () => {
+    const { t } = useTranslation();
+    const { user, data, setData } = useContext(AppContext);
+
+    const handleMintCert = () => {
+        if (user?.imei) {
+            window.mintCert('CS101', user.imei);
+        }
+    };
+
+    return (
+        <motion.section
+            id="profile"
+            className="fade-in"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6 }}
+        >
+            <h2 className="text-2xl mb-4">{t('profile.title')}</h2>
+            <div className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+                <p><strong>{t('auth.username')}:</strong> {user?.username || 'Guest'}</p>
+                <p><strong>{t('auth.email')}:</strong> {user?.email || 'N/A'}</p>
+                <p><strong>DID:</strong> {user?.did || 'N/A'}</p>
+                <p><strong>{t('auth.imei')}:</strong> {user?.imei || 'N/A'}</p>
+                <button
+                    onClick={handleMintCert}
+                    className="mt-4 bg-green-500 text-white p-2 rounded hover:bg-green-600"
+                    disabled={!user?.imei}
+                >
+                    {t('profile.mintCert')}
+                </button>
+                {data.blockchainCert && (
+                    <div className="blockchain-cert mt-4">
+                        <h3>{t('profile.certStatus')}</h3>
+                        <p>{data.blockchainCert}</p>
+                    </div>
+                )}
+                {data.registeredDevices.length > 0 && (
+                    <div className="mt-4">
+                        <h3>{t('profile.devices')}</h3>
+                        <ul>
+                            {data.registeredDevices.map((device, i) => (
+                                <li key={i}>IMEI: {device.imei} (Registered: {device.timestamp}, Tx: {device.blockchainTx})</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </div>
+        </motion.section>
+    );
+};
+
+// App.jsx
+import React, { useState, useContext, lazy, Suspense } from 'react';
+import { render } from 'react-dom';
+import { AppProvider, AppContext } from './AppContext';
+import AuthModal from './components/AuthModal';
+import { useTranslation } from 'react-i18next';
+import './i18n';
+
+const HomeDashboard = lazy(() => import('./components/HomeDashboard'));
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const SearchBar = lazy(() => import('./components/SearchBar'));
+const VRClassroom = lazy(() => import('./components/VRClassroom'));
+const SocialForum = lazy(() => import('./components/SocialForum'));
+const Courses = lazy(() => import('./components/Courses'));
+const Quizzes = lazy(() => import('./components/Quizzes'));
+const Profile = lazy(() => import('./components/Profile'));
+
+const App = () => {
+    const [section, setSection] = useState('home');
+    const [showAuth, setShowAuth] = useState(false);
+    const { t } = useTranslation();
+    const { theme, setTheme } = useContext(AppContext);
+
+    const toggleTheme = () => {
+        setTheme(theme === 'light' ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark');
+    };
+
+    return (
+        <AppProvider>
+            <div className="min-h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
+                <header className="bg-blue-600 text-white p-4 sticky top-0 z-50 shadow-md">
+                    <div className="container mx-auto flex justify-between items-center">
+                        <h1 className="text-2xl font-bold">{t('title')}</h1>
+                        <div className="flex gap-4">
+                            <Suspense fallback={<div>Loading...</div>}>
+                                <SearchBar />
+                            </Suspense>
+                            <button
+                                onClick={() => setShowAuth(true)}
+                                className="bg-white text-blue-600 px-4 py-2 rounded hover:bg-gray-100"
+                            >
+                                {t('auth.login')}
+                            </button>
+                            <button
+                                onClick={toggleTheme}
+                                className="theme-toggle"
+                            >
+                                {t('theme.toggle')}
+                            </button>
+                        </div>
+                    </div>
+                </header>
+                <nav className="bg-gray-800 text-white p-4 flex flex-wrap gap-4 justify-center">
+                    {['home', 'about', 'courses', 'quizzes', 'forum', 'vr', 'profile'].map(s => (
+                        <button
+                            key={s}
+                            onClick={() => setSection(s)}
+                            className="hover:bg-gray-700 px-4 py-2 rounded transition-transform duration-200 hover:scale-105"
+                            aria-label={t(`nav.${s}`)}
+                        >
+                            {t(`nav.${s}`)}
+                        </button>
+                    ))}
+                </nav>
+                <main className="container mx-auto p-6">
+                    <Suspense fallback={<div>Loading...</div>}>
+                        {section === 'home' && <HomeDashboard />}
+                        {section === 'about' && <AboutPage />}
+                        {section === 'courses' && <Courses />}
+                        {section === 'quizzes' && <Quizzes />}
+                        {section === 'forum' && <SocialForum />}
+                        {section === 'vr' && <VRClassroom />}
+                        {section === 'profile' && <Profile />}
+                    </Suspense>
+                </main>
+                {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+            </div>
+        </AppProvider>
+    );
+};
+
+render(<App />, document.getElementById('root'));

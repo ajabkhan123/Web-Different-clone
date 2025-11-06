@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IMEI Tracker Pro - Dashboard</title>
+        <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #e0eafc, #cfdef3); 
+            min-height: 100vh; 
+        }
+        .navbar { 
+            background: linear-gradient(45deg, #4e54c8, #8f94fb); 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+        }
+        .card { 
+            border-radius: 20px; 
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15); 
+            transition: transform 0.3s ease; 
+        }
+        .card:hover { transform: translateY(-5px); }
+        .btn-primary { 
+            background: linear-gradient(45deg, #4e54c8, #8f94fb); 
+            border: none; 
+        }
+        .btn-primary:hover { background: linear-gradient(45deg, #8f94fb, #4e54c8); }
+        .chart-container { height: 350px; width: 100%; margin: 20px 0; }
+        .alert-box { 
+            display: none; 
+            background: #ffdd57; 
+            padding: 20px; 
+            border-radius: 15px; 
+            font-weight: bold; 
+            margin-top: 25px; 
+        }
+        .risk-indicator { color: #28a745; font-size: 1.2em; }
+        .high-risk { color: #dc3545; }
+        #map { height: 400px; border-radius: 15px; margin-top: 20px; }
+        @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .slide-in { animation: slideIn 0.5s ease-in; }
+        @media (max-width: 768px) { .container { padding: 15px; } }
+    </style>
+    </head>
+    <body>
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand" href="second.html">IMEI Tracker Pro</a>
+                <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link"
+                                href="second.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                href="seconLogin.html">Login/Register</a></li>
+                        <li class="nav-item"><a class="nav-link active"
+                                href="SenDB.html">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                href="SecPro.html">Profile</a></li>
+                        <li class="nav-item"><a class="nav-link"
+                                id="connect-wallet">Connect Wallet</a></li>
+                        <li class="nav-item"><a class="nav-link" id="logout"
+                                style="cursor: pointer;">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <section class="container mt-5 slide-in">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card p-3 mb-4">
+                        <h5>Add Device</h5>
+                        <form id="add-device-form">
+                            <div class="mb-3">
+                                <label for="imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="imei" pattern="\d{15}" required
+                                    title="15-digit IMEI">
+                            </div>
+                            <div class="mb-3">
+                                <label for="model" class="form-label">Device
+                                    Model</label>
+                                <input type="text" class="form-control"
+                                    id="model" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-primary w-100">Add
+                                Device</button>
+                        </form>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Report Theft (Blockchain Secured)</h5>
+                        <form id="report-form">
+                            <div class="mb-3">
+                                <label for="report-imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="report-imei" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="location"
+                                    class="form-label">Location</label>
+                                <input type="text" class="form-control"
+                                    id="location">
+                            </div>
+                            <div class="mb-3">
+                                <label for="description"
+                                    class="form-label">Description</label>
+                                <textarea class="form-control"
+                                    id="description"></textarea>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-danger w-100">Report & Log to
+                                Blockchain</button>
+                        </form>
+                    </div>
+                    <div class="card p-3">
+                        <h5>Theft Risk Prediction (AI)</h5>
+                        <form id="risk-form">
+                            <div class="mb-3">
+                                <label for="lat"
+                                    class="form-label">Latitude</label>
+                                <input type="number" class="form-control"
+                                    id="lat" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="lng"
+                                    class="form-label">Longitude</label>
+                                <input type="number" class="form-control"
+                                    id="lng" step="0.0001" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="time" class="form-label">Time (Hour
+                                    0-23)</label>
+                                <input type="number" class="form-control"
+                                    id="time" min="0" max="23" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-info w-100">Predict Risk</button>
+                        </form>
+                        <p id="risk-result" class="risk-indicator mt-3"></p>
+                    </div>
+                    <div class="card p-3 mt-4">
+                        <h5>Geofencing Settings</h5>
+                        <form id="geofence-form">
+                            <div class="mb-3">
+                                <label for="geofence-imei"
+                                    class="form-label">IMEI</label>
+                                <input type="text" class="form-control"
+                                    id="geofence-imei" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="radius" class="form-label">Radius
+                                    (meters)</label>
+                                <input type="number" class="form-control"
+                                    id="radius" min="100" required>
+                            </div>
+                            <button type="submit"
+                                class="btn btn-success w-100">Set
+                                Geofence</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-3 mb-4">
+                        <h5>Your Devices</h5>
+                        <table class="table table-striped" id="devices-table">
+                            <thead>
+                                <tr><th>IMEI</th><th>Model</th><th>Status</th><th>Blockchain
+                                        Tx</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Real-time Device Activity Heatmap</h5>
+                        <div id="map"></div>
+                    </div>
+                    <div class="card p-3 mb-4">
+                        <h5>Analytics Dashboard</h5>
+                        <div class="chart-container">
+                            <canvas id="stats-chart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="alert-box" id="alert-box">
+                        <i class="fas fa-bell"></i> Real-time Alert: Device
+                        activity detected!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+        <script
+            src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap&libraries=visualization"
+            async></script>
+        <script>
+        const API_URL = 'http://localhost:3000';
+        const socket = io(API_URL);
+        let token = localStorage.getItem('token');
+        let userId = null;
+        let web3, account, contract;
+        let map, heatmap, geofenceCircle;
+        let mlModel;
+
+        const CONTRACT_ADDRESS = '0xYourDeployedContractAddress';
+        const CONTRACT_ABI = [
+            {
+                "inputs": [{"internalType": "string", "name": "_imei", "type": "string"}, {"internalType": "string", "name": "_description", "type": "string"}],
+                "name": "reportTheft",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "string", "name": "_imei", "type": "string"}],
+                "name": "getReport",
+                "outputs": [{"internalType": "string", "name": "", "type": "string"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        // Redirect if not logged in
+        if (!token) window.location.href = 'auth.html';
+
+        async function connectWallet() {
+            if (window.ethereum) {
+                web3 = new Web3(window.ethereum);
+                try {
+                    const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                    account = accounts[0];
+                    contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                    document.getElementById('connect-wallet').innerText = `Wallet: ${account.slice(0,6)}...`;
+                } catch (error) {
+                    alert('Wallet connection failed: ' + error.message);
+                }
+            } else {
+                alert('Install MetaMask!');
+            }
+        }
+
+        function validateIMEI(imei) {
+            if (imei.length !== 15 || !/^\d{15}$/.test(imei)) return false;
+            let sum = 0;
+            for (let i = 0; i < 15; i++) {
+                let digit = parseInt(imei[i]);
+                if (i % 2 === 1) digit *= 2;
+                if (digit > 9) digit -= 9;
+                sum += digit;
+            }
+            return sum % 10 === 0;
+        }
+
+        async function loadDevices() {
+            const res = await fetch(`${API_URL}/devices`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const devices = await res.json();
+            const tbody = document.querySelector('#devices-table tbody');
+            tbody.innerHTML = '';
+            devices.forEach(device => {
+                const txLink = device.txHash ? `<a href="https://sepolia.etherscan.io/tx/${device.txHash}" target="_blank">View</a>` : '-';
+                tbody.innerHTML += `<tr>
+                    <td>${device.imei}</td>
+                    <td>${device.model}</td>
+                    <td>${device.status}</td>
+                    <td>${txLink}</td>
+                    <td><button class="btn btn-sm btn-info" onclick="checkStatus('${device.imei}')">Check</button></td>
+                </tr>`;
+            });
+        }
+
+        document.getElementById('add-device-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('imei').value;
+            const model = document.getElementById('model').value;
+            if (!validateIMEI(imei)) return alert('Invalid IMEI');
+            const res = await fetch(`https://api.imeicheck.com/v1/check?imei=${imei}`);
+            const data = await res.json();
+            if (data.blacklisted) return alert('Device is blacklisted!');
+            const addRes = await fetch(`${API_URL}/device`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ imei, model })
+            });
+            if (addRes.ok) {
+                loadDevices();
+                alert('Device added');
+            }
+        });
+
+        document.getElementById('report-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('report-imei').value;
+            const location = document.getElementById('location').value;
+            const description = document.getElementById('description').value;
+            const reportRes = await fetch(`${API_URL}/report`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ imei, location, description })
+            });
+            if (reportRes.ok && contract && account) {
+                try {
+                    const tx = await contract.methods.reportTheft(imei, description).send({ from: account });
+                    await fetch(`${API_URL}/update-tx`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({ imei, txHash: tx.transactionHash })
+                    });
+                    alert('Theft reported and logged on blockchain!');
+                    socket.emit('theft-reported', { imei, userId, txHash: tx.transactionHash });
+                    loadDevices();
+                } catch (err) {
+                    alert('Blockchain error: ' + err.message);
+                }
+            } else {
+                alert('Connect wallet first!');
+            }
+        });
+
+        async function checkStatus(imei) {
+            const res = await fetch(`https://api.imeicheck.com/v1/check?imei=${imei}`);
+            const data = await res.json();
+            alert(`Status: ${data.status || 'Unknown'}`);
+            if (contract) {
+                const report = await contract.methods.getReport(imei).call();
+                if (report) alert(`Blockchain Report: ${report}`);
+            }
+            if (data.location) {
+                document.getElementById('map').style.display = 'block';
+                initMap(data.location.lat, data.location.lng);
+            }
+        }
+
+        function initMap(lat = 37.7749, lng = -122.4194) {
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat, lng },
+                zoom: 12
+            });
+            const heatmapData = [
+                new google.maps.LatLng(37.7749, -122.4194),
+                new google.maps.LatLng(37.782, -122.415),
+                new google.maps.LatLng(37.770, -122.425)
+            ];
+            heatmap = new google.maps.visualization.HeatmapLayer({
+                data: heatmapData,
+                map: map,
+                radius: 20
+            });
+        }
+
+        function updateMapWithGeofence(lat, lng, radius) {
+            if (geofenceCircle) geofenceCircle.setMap(null);
+            geofenceCircle = new google.maps.Circle({
+                strokeColor: '#FF0000',
+                strokeOpacity: 0.8,
+                strokeWeight: 2,
+                fillColor: '#FF0000',
+                fillOpacity: 0.35,
+                map: map,
+                center: { lat, lng },
+                radius: radius
+            });
+        }
+
+        async function loadStats() {
+            const res = await fetch(`${API_URL}/stats`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const stats = await res.json();
+            const ctx1 = document.getElementById('stats-chart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'pie',
+                data: {
+                    labels: ['Active', 'Stolen', 'Reported'],
+                    datasets: [{ data: [stats.active, stats.stolen, stats.reported], backgroundColor: ['#28a745', '#dc3545', '#ffc107'] }]
+                },
+                options: { responsive: true }
+            });
+            const ctx2 = document.getElementById('trend-chart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Theft Reports',
+                        data: [stats.monthly[0], stats.monthly[1], stats.monthly[2], stats.monthly[3], stats.monthly[4], stats.monthly[5]],
+                        borderColor: '#4e54c8',
+                        fill: false
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+
+        async function loadMLModel() {
+            mlModel = tf.sequential();
+            mlModel.add(tf.layers.dense({ units: 16, inputShape: [3], activation: 'relu' }));
+            mlModel.add(tf.layers.dense({ units: 8, activation: 'relu' }));
+            mlModel.add(tf.layers.dense({ units: 1, activation: 'sigmoid' }));
+            mlModel.compile({ optimizer: 'adam', loss: 'binaryCrossentropy', metrics: ['accuracy'] });
+            const xs = tf.tensor2d([
+                [37.7749, -122.4194, 12], [37.7749, -122.4194, 22],
+                [40.7128, -74.0060, 14], [40.7128, -74.0060, 2]
+            ]);
+            const ys = tf.tensor2d([[0.2], [0.8], [0.3], [0.9]]);
+            await mlModel.fit(xs, ys, { epochs: 100 });
+            console.log('ML Model Trained');
+        }
+
+        document.getElementById('risk-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const lat = parseFloat(document.getElementById('lat').value);
+            const lng = parseFloat(document.getElementById('lng').value);
+            const time = parseFloat(document.getElementById('time').value);
+            const input = tf.tensor2d([[lat, lng, time]]);
+            const prediction = mlModel.predict(input);
+            const risk = (await prediction.data())[0];
+            const resultElem = document.getElementById('risk-result');
+            resultElem.textContent = `Theft Risk: ${(risk * 100).toFixed(2)}%`;
+            resultElem.className = risk > 0.5 ? 'risk-indicator high-risk' : 'risk-indicator';
+        });
+
+        document.getElementById('geofence-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const imei = document.getElementById('geofence-imei').value;
+            const radius = parseInt(document.getElementById('radius').value);
+            const res = await fetch(`${API_URL}/geofence`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ imei, radius, lat: 37.7749, lng: -122.4194 })
+            });
+            if (res.ok) {
+                alert('Geofence set');
+                updateMapWithGeofence(37.7749, -122.4194, radius);
+            }
+        });
+
+        socket.on('alert', (data) => {
+            const alertBox = document.getElementById('alert-box');
+            alertBox.innerHTML = `<i class="fas fa-bell"></i> Alert: Activity on IMEI ${data.imei}!`;
+            alertBox.style.display = 'block';
+            if ('serviceWorker' in navigator && 'PushManager' in window) {
+                navigator.serviceWorker.ready.then(reg => reg.showNotification('Device Alert', { body: `Activity on ${data.imei}` }));
+            }
+        });
+
+        socket.on('geofence-breach', (data) => {
+            alert(`Geofence Breach: Device ${data.imei} moved outside radius at (${data.lat}, ${data.lng})`);
+            updateMapWithGeofence(data.lat, data.lng, data.radius);
+        });
+
+        document.getElementById('connect-wallet').addEventListener('click', connectWallet);
+        document.getElementById('logout').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = 'seconLogin.html';
+        });
+
+        // Initialize
+        loadDevices();
+        loadStats();
+        socket.emit('join', userId);
+        loadMLModel();
+        initMap();
+
+        // PWA Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').then(() => console.log('Service Worker Registered'));
+        }
+
+    </script>
+    </body>
+</html>```html
+// index.html
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Futuristic University LMS - 2025 Master's Edition</title>
+        <link rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+        <link rel="manifest" href="/manifest.json">
+    </head>
+    <body>
+        <div id="root"></div>
+        <script
+            src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+        <script
+            src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
+        <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/framer-motion@7.0.0/dist/framer-motion.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/i18next@21.9.0/dist/umd/i18next.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/react-i18next@11.18.0/dist/umd/react-i18next.min.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/socket.io-client@4.5.0/dist/socket.io.min.js"></script>
+        <script type="module">
+        // Inline all JavaScript code below
+        {{JS_CODE}}
+    </script>
+        <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
+    </body>
+</html>
+
+// manifest.json
+{
+"name": "Futuristic University LMS",
+"short_name": "LMS 2025",
+"start_url": "/",
+"display": "standalone",
+"background_color": "#ffffff",
+"theme_color": "#007bff",
+"icons": [
+{
+"src": "/icon.png",
+"sizes": "192x192",
+"type": "image/png"
+}
+]
+}
+
+// sw.js
+self.addEventListener('install', event => {
+event.waitUntil(
+caches.open('lms-cache-v2').then(cache => {
+return cache.addAll([
+'/',
+'/index.html',
+'/css/tailwind.min.css'
+]);
+})
+);
+});
+
+self.addEventListener('fetch', event => {
+event.respondWith(
+caches.match(event.request).then(response => {
+return response || fetch(event.request).then(res => {
+return caches.open('lms-cache-v2').then(cache => {
+cache.put(event.request, res.clone());
+return res;
+});
+});
+})
+);
+});
+
+// IndexedDB for offline data
+const dbPromise = indexedDB.open('lmsDB', 1);
+dbPromise.onupgradeneeded = event => {
+const db = event.target.result;
+db.createObjectStore('courses', { keyPath: 'id' });
+db.createObjectStore('quizzes', { keyPath: 'id' });
+};
+
+// tailwind.css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.fade-in {
+animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.ai-recommendation {
+@apply p-4 bg-blue-100 dark:bg-blue-900 rounded-lg mb-6;
+}
+
+.vr-container {
+@apply h-96 bg-black text-white flex items-center justify-center;
+}
+
+.microlearning-card {
+@apply border p-4 m-2 rounded-lg shadow cursor-pointer;
+}
+
+.social-post {
+@apply p-4 bg-white dark:bg-gray-800 rounded-lg shadow mb-4;
+}
+
+.blockchain-cert {
+@apply bg-green-100 dark:bg-green-900 p-2 rounded mt-2;
+}
+
+.progress-bar {
+@apply bg-gray-200 rounded h-5;
+}
+
+.progress-fill {
+@apply bg-green-500 h-full rounded transition-width duration-300;
+}
+
+// i18n.js
+import i18next from 'i18next';
+import { initReactI18next } from 'react-i18next';
+
+i18next.use(initReactI18next).init({
+resources: {
+en: {
+translation: {
+title: 'Futuristic University LMS',
+auth: {
+login: 'Login',
+signup: 'Sign Up',
+username: 'Username',
+password: 'Password',
+email: 'Email',
+mfa: 'MFA Code (Biometric Placeholder)',
+switchToSignup: 'Create an account',
+switchToLogin: 'Already have an account?',
+cancel: 'Cancel'
+},
+nav: {
+home: 'Home',
+about: 'About',
+courses: 'Courses',
+quizzes: 'Quizzes',
+forum: 'Forum',
+vr: 'VR Classroom',
+profile: 'Profile'
+},
+dashboard: {
+title: 'Dashboard',
+aiRecommendations: 'AI Recommendations',
+gamification: 'Gamification',
+points: 'Points: {{points}}',
+badges: 'Badges',
+analytics: 'Learning Analytics',
+analyticsChart: 'Progress Chart',
+leaderboard: 'Leaderboard',
+microlearning: 'Microlearning Modules'
+},
+about: {
+title: 'About Us',
+description: 'A next-generation LMS for 2025 and beyond.',
+vision: 'Our Vision',
+visionText: 'Empowering global learners with AI, VR, and blockchain.',
+team: 'Our Team'
+},
+search: {
+placeholder: 'Search courses, quizzes...'
+},
+courses: {
+title: 'Courses',
+defaultDescription: 'Learn at your own pace',
+start: 'Start Module'
+},
+quizzes: {
+title: 'Quizzes'
+},
+forum: {
+title: 'Social Forum',
+placeholder: 'Share your thoughts...',
+post: 'Post'
+},
+vr: {
+title: 'Virtual Classroom',
+loading: 'Loading VR Experience...',
+enter: 'Enter VR'
+},
+profile: {
+title: 'Profile'
+},
+theme: {
+toggle: 'Toggle Theme'
+}
+}
+},
+es: {
+translation: {
+title: 'LMS Universitario Futurista',
+auth: {
+login: 'Iniciar Sesión',
+signup: 'Registrarse',
+username: 'Nombre de usuario',
+password: 'Contraseña',
+email: 'Correo electrónico',
+mfa: 'Código MFA (Marcador biométrico)',
+switchToSignup: 'Crear una cuenta',
+switchToLogin: '¿Ya tienes una cuenta?',
+cancel: 'Cancelar'
+}
+// Add other translations as needed
+}
+}
+},
+lng: 'en',
+fallbackLng: 'en',
+interpolation: { escapeValue: false }
+});
+
+// mockApi.js
+const mockApi = {
+getCourses: () => [
+{ id: 'CS101', name: 'Computer Science 101', description: 'Intro to CS' },
+{ id: 'MATH201', name: 'Mathematics 201', description: 'Calculus' }
+],
+getQuizzes: () => [
+{ id: 'Q1', question: 'What is 2+2?', options: ['3', '4', '5'], answer: '4' }
+],
+search: (query) => {
+const data = [
+{ title: 'CS101: Intro to CS', type: 'course' },
+{ title: 'Calculus Basics', type: 'course' },
+{ title: 'Quiz: Algebra', type: 'quiz' }
+];
+return data.filter(item =>
+item.title.toLowerCase().includes(query.toLowerCase()));
+}
+};
+
+// AppContext.js
+import React, { createContext, useState, useEffect } from 'react';
+import * as tf from '@tensorflow/tfjs';
+import Web3 from 'web3';
+
+export const AppContext = createContext();
+
+export const AppProvider = ({ children }) => {
+const [user, setUser] = useState(null);
+const [data, setData] = useState({
+courses: [],
+quizzes: [],
+assignments: [],
+aiRecommendations: [],
+blockchainCert: null
+});
+
+useEffect(() => {
+// Mock AI model for adaptive learning
+const loadModel = async () => {
+// Placeholder for TensorFlow.js model
+setData({
+...data,
+courses: mockApi.getCourses(),
+quizzes: mockApi.getQuizzes(),
+aiRecommendations: ['Recommended: AI Ethics', 'Try: Quantum Computing']
+});
+};
+loadModel();
+
+// Blockchain cert placeholder
+const web3 = new Web3('https://sepolia.infura.io/v3/YOUR_INFURA_KEY');
+const mintCert = async (courseId) => {
+setData({ ...data, blockchainCert: `NFT Cert for ${courseId}: TxHash123` });
+};
+}, []);
+
+return (
+<appcontext.provider value={{ user, setUser, data, setData }}>
+    {children}
+</appcontext.provider>
+);
+};
+
+// AuthModal.jsx
+import React, { useState, useContext } from 'react';
+import { AppContext } from './AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const AuthModal = ({ onClose }) => {
+const { setUser } = useContext(AppContext);
+const { t } = useTranslation();
+const [isLogin, setIsLogin] = useState(true);
+const [formData, setFormData] = useState({ username: '', password: '', email:
+'', mfaCode: '' });
+
+const handleSubmit = async () => {
+if (isLogin) {
+setUser({ username: formData.username, did: 'did:ethr:0x123' });
+onClose();
+} else {
+setUser({ username: formData.username, email: formData.email, did:
+'did:ethr:0x456' });
+onClose();
+}
+};
+
+return (
+<motion.div
+    className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50"
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}>
+    <motion.div
+        className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md"
+        initial={{ scale: 0.8 }}
+        animate={{ scale: 1 }}>
+        <h2 className="text-xl mb-4">{isLogin ? t('auth.login') :
+            t('auth.signup')}</h2>
+        <input
+            type="text"
+            placeholder={t('auth.username')}
+            value={formData.username}
+            onChange={e => setFormData({ ...formData, username: e.target.value
+        })}
+        className="w-full p-2 mb-4 border rounded dark:bg-gray-700 dark:text-white"
+        aria-label={t('auth.username')}
+        />
+        <input
+            type="password"
+            placeholder={t('auth.password')}
+            value={formData.password}
+            onChange={e => setFormData({ ...formData, password: e.target.value
+        })}
+        className="w-full p-2 mb-4 border rounded dark:bg-gray-700 dark:text-white"
+        aria-label={t('auth.password')}
+        />
+        {!isLogin && (
+        <input
+            type="email"
+            placeholder={t('auth.email')}
+            value={formData.email}
+            onChange={e => setFormData({ ...formData, email: e.target.value })}
+        className="w-full p-2 mb-4 border rounded dark:bg-gray-700 dark:text-white"
+        aria-label={t('auth.email')}
+        />
+        )}
+        <input
+            type="text"
+            placeholder={t('auth.mfa')}
+            value={formData.mfaCode}
+            onChange={e => setFormData({ ...formData, mfaCode: e.target.value
+        })}
+        className="w-full p-2 mb-4 border rounded dark:bg-gray-700 dark:text-white"
+        aria-label={t('auth.mfa')}
+        />
+        <button
+            onClick={handleSubmit}
+            className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+            aria-label={isLogin ? t('auth.login') : t('auth.signup')}>
+            {isLogin ? t('auth.login') : t('auth.signup')}
+        </button>
+        <button
+            onClick={() => setIsLogin(!isLogin)}
+            className="w-full mt-2 text-blue-500 hover:underline"
+            aria-label={isLogin ? t('auth.switchToSignup') :
+            t('auth.switchToLogin')}
+            >
+            {isLogin ? t('auth.switchToSignup') : t('auth.switchToLogin')}
+        </button>
+        <button
+            onClick={onClose}
+            className="w-full mt-2 text-gray-500 hover:underline"
+            aria-label={t('auth.cancel')}>
+            {t('auth.cancel')}
+        </button>
+    </motion.div>
+</motion.div>
+);
+};
+
+// HomeDashboard.jsx
+import React, { useEffect, useContext } from 'react';
+import { AppContext } from './AppContext';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+import Chart from 'chart.js/auto';
+
+const MicrolearningCard = ({ course }) => {
+const { t } = useTranslation();
+return (
+<motion.div
+    className="microlearning-card p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}>
+    <h4 className="font-bold">{course.name}</h4>
+    <p>{course.description || t('courses.defaultDescription')}</p>
+    <button
+        className="mt-2 bg-green-500 text-white p-2 rounded">{t('courses.start')}</button>
+</motion.div>
+);
+};
+
+const HomeDashboard = () => {
+const { user, data } = useContext(AppContext);
+const { t } = useTranslation();
+
+useEffect(() => {
+const ctx = document.getElementById('analyticsChart')?.getContext('2d');
+if (ctx) {
+new Chart(ctx, {
+type: 'line',
+data: {
+labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+datasets: [{ label: t('dashboard.progress'), data: [65, 59, 80, 81, 56, 55],
+borderColor: '#28a745' }]
+},
+options: { responsive: true }
+});
+}
+}, [t]);
+
+const points = data.quizzes.length * 10 + data.assignments.length * 5;
+const badges = points > 50 ? ['Master Learner', 'AI Pro'] : [];
+
+return (
+<motion.section
+    id="dashboard"
+    className="fade-in"
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.6 }}>
+    <h2 className="text-2xl mb-4">{t('dashboard.title')}</h2>
+    <div className="ai-recommendation p-4 bg-blue-100 rounded-lg mb-6">
+        <h3>{t('dashboard.aiRecommendations')}</h3>
+        <ul>
+            {data.aiRecommendations.map((rec, i) => (
+            <li key={i} className="mt-2">{rec}</li>
+            ))}
+        </ul>
+    </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="card p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+            <h3>{t('dashboard.gamification')}</h3>
+            <p>{t('dashboard.points', { points })}</p>
+            <p>{t('dashboard.badges')}: {badges.join(', ')}</p>
+            <div className="progress-bar bg-gray-200 rounded h-5 mt-2">
+                <div className="progress-fill bg-green-500 h-full rounded"
+                    style={{ width: `${points / 100}%` }}></div>
+            </div>
+        </div>
+        <div className="card p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+            <h3>{t('dashboard.analytics')}</h3>
+            <canvas id="analyticsChart"
+                aria-label={t('dashboard.analyticsChart')}></canvas>
+        </div>
+        <div className="card p-4 bg-white dark:bg-gray-800 rounded-lg shadow">
+            <h3>{t('dashboard.leaderboard')}</h3>
+            <ul>
+                {[{ name: 'User1', points: 120 }, { name: 'User2', points: 100
+                }].map((u, i) => (
+                <li key={i}>{u.name}: {u.points} {t('dashboard.points')}</li>
+                ))}
+            </ul>
+        </div>
+    </div>
+    <div className="mt-6">
+        <h3>{t('dashboard.microlearning')}</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {data.courses.slice(0, 3).map(course => (
+            <microlearningcard key={course.id} course={course} />
+            ))}
+        </div>
+    </div>
+</motion.section>
+);
+};
+
+// AboutPage.jsx
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
+
+const AboutPage = () => {
+const { t } = useTranslation();
+
+return (
+<motion.section
+    id="about"
+    className="fade-in"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.6 }}>
+    <h2 className="text-2xl mb-4">{t('about.title')}</h2>
+    <div className="prose dark:prose-invert">
+        <p>{t('about.description')}</p>
+        <h3>{t('about.vision')}</h3>
+        <p>{t('about.visionText')}</p>
+        <h3>{t('about.team')}</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[{ name: 'Dr. AI', role: 'AI Lead' }, { name: 'Prof. Web3', role:
+            'Blockchain Expert' }].map((member, i) => (
+            <motion.div
+                key={i}
+                className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+                whileHover={{ scale: 1.05 }}>
+                <h4>{member.name}</h4>
+                <p>{member.role}</p>
+            </motion.div>
+            ))}
+        </div>
+    </div>
+</motion.section>
+);
+};
+
+// SearchBar.jsx
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const SearchBar = () => {
+const { t } = useTranslation();
+const [query, setQuery] = useState('');
+const [results, setResults] = useState([]);
+const [isFocused, setIsFocused] = useState(false);
+
+useEffect(() => {
+if (query.length > 2) {
+const filtered = mockApi.search(query);
+setResults(filtered);
+} else {
+setResults([]);
+}
+}, [query]);
+
+return (
+<div className="relative w-64">
+    <input
+        type="text"
+        placeholder={t('search.placeholder')}
+        value={query}
+        onChange={e => setQuery(e.target.value)}
+    onFocus={() => setIsFocused(true)}
+    onBlur={() => setTimeout(() => setIsFocused(false), 200)}
+    className="w-full p-2 border rounded dark:bg-gray-700 dark:text-white"
+    aria-label={t('search.placeholder')}
+    />
+    {isFocused && results.length > 0 && (
+    <div
+        className="absolute w-full bg-white dark:bg-gray-800 border rounded shadow-lg mt-1 z-10">
+        {results.map((result, i) => (
+        <div key={i}
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">
+            {result.title}
+        </div>
+        ))}
+    </div>
+    )}
+</div>
+);
+};
+
+// VRClassroom.jsx
+import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+
+const VRClassroom = () => {
+const { t } = useTranslation();
+
+useEffect(() => {
+const scene = document.createElement('a-scene');
+scene.setAttribute('vr-mode-ui', 'enabled: true');
+scene.innerHTML = `
+<a-sky color="#ECECEC"></a-sky>
+<a-box position="0 1 -5" rotation="0 45 0" color="#4CC3D9"></a-box>
+<a-sphere position="2 1.25 -5" radius="1.25" color="#EF2D5E"></a-sphere>
+<a-text value="Virtual Classroom" position="-2 2 -5" color="black"></a-text>
+<a-camera></a-camera>
+`;
+document.querySelector('.vr-container')?.appendChild(scene);
+return () => scene.remove();
+}, []);
+
+return (
+<section id="vr" className="fade-in">
+    <h2 className="text-2xl mb-4">{t('vr.title')}</h2>
+    <div
+        className="vr-container h-96 bg-black text-white flex items-center justify-center">
+        {t('vr.loading')}
+    </div>
+    <button
+        className="mt-2 bg-blue-500 text-white p-2 rounded">{t('vr.enter')}</button>
+</section>
+);
+};
+
+// SocialForum.jsx
+import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { io } from 'socket.io-client';
+import { motion } from 'framer-motion';
+
+const SocialForum = () => {
+const { t } = useTranslation();
+const [posts, setPosts] = useState([]);
+const [newPost, setNewPost] = useState('');
+
+useEffect(() => {
+const socket = io('http://localhost:3000');
+socket.on('new-post', post => {
+setPosts(prev => [...prev, post]);
+});
+return () => socket.disconnect();
+}, []);
+
+const handlePost = () => {
+if (newPost.trim()) {
+setPosts([...posts, { user: 'CurrentUser', text: newPost, date: new
+Date().toLocaleString() }]);
+setNewPost('');
+}
+};
+
+return (
+<motion.section
+    id="forum"
+    className="fade-in"
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.6 }}>
+    <h2 className="text-2xl mb-4">{t('forum.title')}</h2>
+    <div className="mb-4">
+        <textarea
+            value={newPost}
+            onChange={e => setNewPost(e.target.value)}
+                    placeholder={t('forum.placeholder')}
+                    className="w-full p-2 border rounded dark:bg-gray-700 dark:text-white"
+                    aria-label={t('forum.placeholder')}
+                />
+                <button onClick={handlePost} className="mt-2 bg-blue-500 text-white p-2 rounded">{t('forum.post')}</button>
+            </div>
+            <ul className="social-feed">
+                {posts.map((post, i) => (
+                    <motion.li
+                        key={i}
+                        className="social-post p-4 bg-white dark:bg-gray-800 rounded-lg shadow"
+                        initial={{ y: 20 }}
+                        animate={{ y: 0 }}
+                    >
+                        <strong>{post.user}</strong>: {post.text} <small>{post.date}</small>
+                    </motion.li>
+                ))}
+            </ul>
+        </motion.section>
+    );
+};
+
+// App.jsx
+import React, { useState } from 'react';
+import { render } from 'react-dom';
+import { AppProvider } from './AppContext';
+import AuthModal from './AuthModal';
+import HomeDashboard from './HomeDashboard';
+import AboutPage from './AboutPage';
+import SearchBar from './SearchBar';
+import VRClassroom from './VRClassroom';
+import SocialForum from './SocialForum';
+import { useTranslation } from 'react-i18next';
+import './i18n';
+
+const Courses = () => {
+    const { t } = useTranslation();
+    return (
+        <section id="courses" className="fade-in">
+            <h2 className="text-2xl mb-4">{t('courses.title')}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Microlearning cards rendered here */}
+            </div>
+        </section>
+    );
+};
+
+const Quizzes = () => {
+    const { t } = useTranslation();
+    return (
+        <section id="quizzes" className="fade-in">
+            <h2 className="text-2xl mb-4">{t('quizzes.title')}</h2>
+            {/* Adaptive quiz UI */}
+        </section>
+    );
+};
+
+const Profile = () => {
+    const { t } = useTranslation();
+    return (
+        <section id="profile" className="fade-in">
+            <h2 className="text-2xl mb-4">{t('profile.title')}</h2>
+            {/* Blockchain cert UI */}
+        </section>
+    );
+};
+
+const App = () => {
+    const [section, setSection] = useState('home');
+    const [showAuth, setShowAuth] = useState(false);
+    const { t } = useTranslation();
+
+    return (
+        <AppProvider>
+            <div className="min-h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-300">
+                <header className="bg-blue-600 text-white p-4 sticky top-0 z-50 shadow-md">
+                    <div className="container mx-auto flex justify-between items-center">
+                        <h1 className="text-2xl font-bold">{t('title')}</h1>
+                        <div className="flex gap-4">
+                            <SearchBar />
+                            <button onClick={() => setShowAuth(true)} className="bg-white text-blue-600 px-4 py-2 rounded">{t('auth.login')}</button>
+                            <button onClick={() => document.documentElement.classList.toggle('dark')} className="bg-gray-700 px-4 py-2 rounded">{t('theme.toggle')}</button>
+                        </div>
+                    </div>
+                </header>
+                <nav className="bg-gray-800 text-white p-4 flex flex-wrap gap-4 justify-center">
+                    {['home', 'about', 'courses', 'quizzes', 'forum', 'vr', 'profile'].map(s => (
+                        <button
+                            key={s}
+                            onClick={() => setSection(s)}
+                            className="hover:bg-gray-700 px-4 py-2 rounded transition-transform duration-200 hover:scale-105"
+                            aria-label={t(`nav.${s}`)}
+                        >
+                            {t(`nav.${s}`)}
+                        </button>
+                    ))}
+                </nav>
+                <main className="container mx-auto p-6">
+                    {section === 'home' && <HomeDashboard />}
+                    {section === 'about' && <AboutPage />}
+                    {section === 'courses' && <Courses />}
+                    {section === 'quizzes' && <Quizzes />}
+                    {section === 'forum' && <SocialForum />}
+                    {section === 'vr' && <VRClassroom />}
+                    {section === 'profile' && <Profile />}
+                </main>
+                {showAuth && <AuthModal onClose={() => setShowAuth(false)} />}
+            </div>
+        </AppProvider>
+    );
+};
+
+render(<App />, document.getElementById('root'));
